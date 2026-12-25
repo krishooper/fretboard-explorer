@@ -17,7 +17,7 @@ Typography: DM Sans upright variable font (weight 100–1000, optical size 9–4
 
 ## Testing
 
-Run `node fretboard-explorer-tests.cjs` to test `index.html`. If `lap-steel-30.html` is present alongside the test file, the suite also runs the exhaustive comparison against version 30. To use a baseline stored elsewhere, run `node fretboard-explorer-tests.cjs index.html /path/to/lap-steel-30.html`. Node is a development-only dependency; the application does not need it.
+Run `node fretboard-explorer-tests.cjs` to test `index.html` and compare it against the bundled version 30 baseline, `lap-steel-30.html`. Keep this file unchanged so future versions use the same reference. To use a baseline stored elsewhere, run `node fretboard-explorer-tests.cjs index.html /path/to/lap-steel-30.html`. Node is a development-only dependency; the application does not need it.
 
 Verified: unit checks for pitches, intervals, exact recognition, ambiguity, hash parsing/round-trip and state normalisation; all 4,096 pitch-class subsets agree with v30 for default reference and dual spelling; all tuning MIDI pitches and string-thickness definitions agree. Chromium smoke checks on v30, v31 technical checkpoint and v31 final covered selection, reference changes via chord links, disabled display/None states, four/six strings, 22 frets and spelling. Final 390px portrait view had no page overflow after dismissing the prompt. Desktop and portrait screenshots inspected; no page JavaScript errors during these checks.
 

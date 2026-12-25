@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fretboard Explorer</title>
+<style>
+  /* Flexoki light palette: https://stephango.com/flexoki */
+  :root {
+    --paper: #FFFCF0;
+    --base50: #F2F0E5;
+    --base100: #E6E4D9;
+    --base200: #DAD8CE;
+    --base300: #CECDC3;
+    --base500: #878580;
+    --base600: #6F6E69;
+    --base900: #1C1B1A;
+    --black: #100F0F;
+    --blue: #205EA6;
+    --blue-light: #E1ECEB;
+    --selection-border: #ABCFE2;
+    --blue-deep: #163B66;
+    --bg: var(--paper);
+    --bg-2: var(--base50);
+    --ui: var(--base100);
+    --ui-2: var(--base200);
+    --ui-3: var(--base300);
+    --tx: var(--black);
+    --tx-2: var(--base600);
+    --tx-3: #B7B5AC;
+    --control-height: 36px;
+    --cw: 44px;   /* fret cell width */
+    --ch: 44px;   /* string cell height */
+    --lw: 96px;   /* label column width */
+    --nw: 50px;   /* nut column width */
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--tx);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+  }
+
+  main { padding: 20px; max-width: 1200px; margin: 0 auto; }
+
+  h1 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+  .subtitle { color: var(--tx-2); margin: 0 0 16px; }
+
+  /* Controls */
+  .controls {
+    background: var(--bg);
+    border: 1px solid var(--ui-2);
+    border-radius: 4px;
+    padding: 14px;
+    display: grid;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .group > label, .group > .group-label {
+    min-width: 116px;
+    color: var(--tx-2);
+    font-weight: 600;
+  }
+  select, button {
+    font: inherit;
+    border: 1px solid var(--ui-3);
+    background: var(--bg);
+    color: var(--tx);
+    border-radius: 4px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  select:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  button:hover:not(:disabled) { background: var(--ui); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Mutually exclusive options share a single segmented control. */
+  .seg {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: 0;
+    border: 1px solid var(--ui-3);
+    border-radius: 4px;
+  }
+  .seg button {
+    position: relative;
+    border: 0;
+    border-radius: 0;
+    white-space: nowrap;
+  }
+  .seg button + button { border-left: 1px solid var(--ui-3); }
+  .seg button:first-child { border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+  .seg button:last-child { border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+  .seg button:focus-visible { z-index: 1; outline-offset: -2px; }
+  .controls .seg button[aria-pressed="true"],
+  .controls .seg button[aria-pressed="true"]:hover:not(:disabled) {
+    border-color: var(--ui-3);
+  }
+  /* Secondary emphasis: selected form options, not fretboard notes. */
+  .controls button[aria-pressed="true"] {
+    background: var(--blue-light);
+    border-color: var(--selection-border);
+    color: var(--blue);
+  }
+  .controls button[aria-pressed="true"]:hover:not(:disabled) {
+    border-color: var(--blue);
+  }
+
+  .notes { display: flex; flex-wrap: wrap; gap: 4px; }
+  .note-btn { min-width: 48px; font-weight: 600; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions button { font-weight: 600; }
+
+  .inline { display: flex; gap: 6px; }
+
+  /* Board */
+  .board-wrap {
+    overflow-x: auto;
+    background: var(--bg-2);
+    border: 1px solid var(--ui-2);
+    border-radius: 4px;
+    padding: 16px 12px;
+  }
+
+  .board { display: inline-block; min-width: max-content; }
+
+  .row { display: flex; }
+
+  .cell {
+    position: relative;
+    width: var(--cw);
+    height: var(--ch);
+    flex: 0 0 var(--cw);
+  }
+
+  .label {
+    width: var(--lw);
+    flex: 0 0 var(--lw);
+    display: flex;
+    align-items: center;
+    padding-right: 10px;
+    color: var(--tx-2);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .nut {
+    width: var(--nw);
+    flex: 0 0 var(--nw);
+    height: var(--ch);
+    position: relative;
+    border-right: 6px solid var(--base900);
+  }
+
+  .fret { border-right: 2px solid var(--ui-3); }
+
+  .header .cell {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 4px;
+    color: var(--base900);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .row.string .label .string-note {
+    color: var(--base900);
+    font-weight: 600;
+  }
+
+  .header .nut { height: 28px; }
+
+  .string .cell,
+  .string .nut { cursor: pointer; }
+  .string .cell:hover, .string .nut:hover { background: var(--ui); }
+
+  /* String lines (thickness set per string via --sh) */
+  .string .cell::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    top: 50%;
+    height: var(--sh, 1.5px);
+    background: var(--base500);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .dot {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: var(--bg);
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  /* Fret markers: centered under each fret */
+  .marker-row { height: 28px; }
+  .marker-row .cell {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .marker-row .nut { height: 28px; }
+  .mk {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--ui-3);
+  }
+
+  .hint { color: var(--base500); font-size: 12px; margin-top: 10px; }
+
+  /* Rotate prompt for portrait phones */
+  #rotate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 10;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+  }
+  #rotate.hidden { display: none !important; }
+  #rotate p { font-size: 16px; color: var(--base900); margin-bottom: 16px; }
+  @media (orientation: portrait) and (max-width: 600px) {
+    #rotate { display: flex; }
+    :root { --cw: 38px; --nw: 46px; --lw: 96px; }
+    .dot { width: 26px; height: 26px; font-size: 11px; }
+    .label { font-size: 11px; }
+  }
+
+
+  .group-label { color: var(--tx-2); font-weight: 600; }
+  .group select, .controls .seg { height: var(--control-height); }
+  .controls .seg button { padding-top: 0; padding-bottom: 0; }
+  .controls #clear {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    border-radius: 2px;
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .controls #clear:hover:not(:disabled) { background: transparent; color: var(--base900); }
+  .note-btn { min-height: 44px; min-width: 50px; }
+  .note-btn small, .dot small { display: block; font-size: 10px; line-height: 1; }
+  .dot { line-height: 1; width: 34px; height: 34px; }
+  .dot-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .dot.reference {
+    background: var(--blue-deep);
+    /* Keep the rotated footprint inside both the fret and open-note cells. */
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    box-shadow: 0 0 0 1px var(--bg-2), 0 0 0 2px var(--blue-deep);
+  }
+  @media (max-width: 600px) { .dot.reference { width: 25px; height: 25px; } }
+  .dot.reference .dot-inner {
+    transform: rotate(-45deg);
+  }
+  .dot.dual { font-size: 9px; }
+  .recognition { color: var(--tx-2); min-height: 20px; margin: 0; font-size: 13px; }
+  .recognition .chord-link { background: transparent; border: 0; padding: 0; border-radius: 2px; color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .recognition .chord-link:hover:not(:disabled) { background: transparent; color: var(--base900); }
+  .board-wrap { isolation: isolate; }
+  .board .label { position: sticky; left: 0; background: var(--bg-2); z-index: 3; }
+  .board button.cell, .board button.nut { padding: 0; border-radius: 0; border: 0; background: transparent; }
+  .board button.fret { border-right: 2px solid var(--ui-3); }
+  .board button.nut { border-right: 6px solid var(--base900); appearance: none; -webkit-appearance: none; overflow: visible; }
+  .board button:hover { background: var(--ui); }
+  .board button:focus-visible { outline-offset: -3px; z-index: 2; }
+  .board .header .nut { border-right-color: transparent; }
+  .board .marker-row .nut { border-right-color: transparent; }
+  .hint { color: var(--tx-2); line-height: 1.5; }
+  #feedback { color: var(--tx-2); font-size: 12px; }
+  @media (max-width: 600px) { main { padding: 12px; } .group > label, .group > .group-label { min-width: 100%; } .dot { width: 30px; height: 30px; } .dot small {font-size: 9px;} }
+  /* Exploration is primary; settings sit beneath the board. */
+  .exploration { gap: 8px; border: 0; border-top: 1px solid var(--ui-2); border-radius: 0; padding-inline: 0; }
+  .exploration h2 { margin: 0; font: inherit; }
+  .tone-grid { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 4px; }
+  .tone-grid .note-btn { min-width: 0; min-height: 48px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .selector-heading { display: flex; align-items: baseline; gap: 12px; color: var(--tx-2); font-size: 13px; font-weight: 600; line-height: 20px; }
+  .reference-heading { margin-top: 2px; }
+  .exploration .recognition { line-height: 20px; }
+  .controls #reference-none { background: transparent; border: 0; padding: 0; color: var(--blue); font-size: 13px; font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
+  .controls #reference-none[aria-pressed="true"] { color: var(--tx-2); text-decoration: none; }
+  .controls .ref-btn { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 44px; padding: 0; border: 0; background: transparent; color: var(--tx-2); }
+  .controls .ref-btn small { font-size: 10px; line-height: 1; }
+  .controls .ref-btn[aria-pressed="true"] { background: transparent; color: var(--blue); font-weight: 600; }
+  .ref-btn[aria-pressed="true"]::before { content: ""; position: absolute; width: 27px; height: 27px; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(45deg); border-radius: 6px; background: var(--blue-light); border: 1px solid var(--selection-border); z-index: -1; }
+  .settings { border: 0; border-radius: 0; padding-inline: 0; margin-top: 16px; grid-template-columns: minmax(0,1fr) auto; gap: 10px 24px; }
+  .settings .group > label, .settings .group > .group-label { min-width: 65px; font-size: 13px; }
+  .settings .group { flex-wrap: nowrap; }
+  .settings select { min-width: 0; max-width: 100%; }
+  @media (max-width: 740px) { .settings { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) {
+    .exploration { padding: 12px 0; }
+    /* Keep both chromatic rows aligned, including in portrait. */
+    .tone-grid { gap: 2px; }
+    .tone-grid .note-btn, .tone-grid .ref-btn { font-size: 11px; }
+    .tone-grid small { font-size: 9px; }
+    .ref-btn[aria-pressed="true"]::before { width: 19px; height: 19px; border-radius: 4px; }
+    .settings .group > label, .settings .group > .group-label { min-width: 65px; }
+  }
+
+  /* Instrumental modernism: a quiet, aligned working surface. */
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.45; }
+  main { max-width: 1200px; padding: 32px 32px 40px; }
+  .page-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  h1 { font-size: 32px; line-height: 1.15; letter-spacing: -.035em; font-weight: 600; margin: 0; }
+  .subtitle { max-width: 72ch; line-height: 1.5; margin: 12px 0 24px; }
+  .share-area { text-align: right; flex-shrink: 0; }
+  #share { border: 0; background: transparent; color: var(--blue); padding: 4px 0; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+  #share:hover { color: var(--tx); }
+  #feedback { display: block; max-width: 220px; }
+  .exploration { border-top: 2px solid var(--tx); padding-block: 16px 0; gap: 8px; margin-bottom: 20px; }
+  .selector-heading { color: var(--tx); line-height: 20px; }
+  .selector-heading h2, #reference-label, .setting-heading { font-size: 11px; font-weight: 600; letter-spacing: .10em; text-transform: uppercase; }
+  .selector-heading button { letter-spacing: normal; text-transform: none; }
+  .reference-heading { margin-top: 4px; }
+  .tone-grid .note-btn { border-radius: 4px; }
+  .recognition { min-height: 20px; }
+  .board-panel { background: var(--bg-2); border: 1px solid var(--ui-2); border-radius: 4px; padding: 16px; }
+  .board-title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--ui-3); padding-bottom: 12px; }
+  #board-tuning { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; font-weight: 600; }
+  #board-detail { color: var(--tx-2); font-size: 10px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
+  .board-wrap { border: 0; border-radius: 0; padding: 0 0 8px; }
+  .header .cell, .row.string .label { font-variant-numeric: tabular-nums; }
+  .mk { background: var(--base500); width: 6px; height: 6px; }
+  .settings { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px; padding-block: 0; margin-top: 24px; margin-bottom: 0; }
+  .setting-group { display: grid; align-content: start; gap: 12px; min-width: 0; }
+  .setting-heading { margin: 0; border-bottom: 1px solid var(--tx); padding-bottom: 8px; }
+  .settings .group > label, .settings .group > .group-label { min-width: 76px; font-weight: 500; }
+  .settings #tuning { width: min(100%, 240px); }
+  .settings .group { gap: 12px; }
+  @media (max-width: 740px) { .settings { grid-template-columns: 1fr; gap: 20px; } main { padding: 20px; } }
+  @media (max-width: 600px) {
+    main { padding: 12px; }
+    h1 { font-size: 24px; }
+    .page-header { gap: 8px; }
+    .share-area { flex-shrink: 1; }
+    #feedback { max-width: 120px; }
+    .board-panel { padding: 10px; }
+    #board-tuning { font-size: 20px; }
+    .settings .group > label, .settings .group > .group-label { min-width: 64px; }
+    .settings .group { gap: 8px; }
+    .settings .seg button { padding-inline: 8px; }
+  }
+
+  /* Instrument properties live on the instrument panel. */
+  .board-title { align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+  .tuning-heading, .fret-heading { display: inline-flex; align-items: center; position: relative; min-width: 0; }
+  .board-title select { appearance: none; -webkit-appearance: none; border: 1px solid transparent; background: transparent; border-radius: 4px; padding: 5px 24px 5px 4px; max-width: 100%; }
+  .board-title select:hover { border-color: var(--ui-3); background: var(--ui); }
+  .board-title .chevron { position: absolute; right: 9px; width: 7px; height: 7px; border-right: 1.5px solid var(--tx-2); border-bottom: 1.5px solid var(--tx-2); transform: translateY(-2px) rotate(45deg); pointer-events: none; }
+  /* Separate the large instrument heading from the native menu typography. */
+  #tuning-caption { font-size: 24px; line-height: 1.2; letter-spacing: -.02em; font-weight: 600; padding: 5px 24px 5px 4px; border: 1px solid transparent; border-radius: 4px; }
+  #tuning { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 14px; font-weight: 400; letter-spacing: normal; cursor: pointer; }
+  #tuning option { font-size: 14px; font-weight: 400; }
+  #tuning optgroup { font-size: 14px; }
+  .tuning-heading:hover #tuning-caption { border-color: var(--ui-3); background: var(--ui); }
+  .tuning-heading:focus-within #tuning-caption { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .board-meta { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--tx-2); }
+  #frets { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; min-height: 36px; }
+  .meta-separator { font-size: 11px; color: var(--tx-3); }
+  .board-wrap { container-type: inline-size; }
+  .board { --cw: clamp(44px, calc((100cqw - var(--lw) - var(--nw)) / var(--fret-count, 12)), 72px); display: block; width: max-content; }
+  .board .string-note { padding: 5px 4px; border: 0; background: transparent; font-size: inherit; line-height: 1.3; white-space: nowrap; }
+  .board .string-note:hover { background: var(--blue-light); color: var(--blue); }
+  .board .string-note:active { background: var(--selection-border); }
+  .board .string-note:focus-visible { outline-offset: 0; }
+  .board .string button.fret.octave { border-right-color: var(--base500); }
+  .header .octave { font-weight: 700; color: var(--tx); }
+  .marker-row .octave .mk { background: var(--base900); }
+  .tone-grid .note-btn, .tone-grid .ref-btn { font-size: 13px; font-weight: 500; }
+  .tone-grid .note-btn small, .tone-grid .ref-btn small { font-size: inherit; font-weight: inherit; line-height: 1; color: inherit; }
+  .tone-grid .ref-btn[aria-pressed="true"] { font-weight: 600; }
+  .ref-btn[aria-pressed="true"]::before { width: 30px; height: 30px; }
+  .settings { grid-template-columns: 1fr; }
+  .settings .setting-group { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 32px; }
+  .settings .setting-heading { grid-column: 1 / -1; }
+  @media (max-width: 740px) { .settings .setting-group { grid-template-columns: 1fr; gap: 12px; } }
+  @media (max-width: 600px) {
+    #tuning-caption { font-size: 20px; }
+    .board-meta { gap: 4px; }
+    .tone-grid .note-btn, .tone-grid .ref-btn { font-size: 11px; }
+    .ref-btn[aria-pressed="true"]::before { width: 24px; height: 24px; }
+  }
+  /* Shared compositional grid and compact working surface. */
+  :root { --label-axis: 132px; --axis-gap: 16px; }
+  .subtitle { margin-bottom: 20px; }
+  .exploration { grid-template-columns: var(--label-axis) minmax(0,1fr); gap: 0 var(--axis-gap); padding-block: 12px 0; margin-bottom: 16px; }
+  .exploration .selector-heading { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; margin: 0; line-height: 16px; }
+  .exploration .selector-heading button { font-size: 12px; line-height: 16px; }
+  .exploration #clear:disabled, .exploration #reference-none:disabled { color: var(--tx-2); opacity: 1; text-decoration: none; cursor: default; background: transparent; }
+  .exploration .tone-grid { align-self: center; }
+  .tone-grid .note-btn { min-height: 44px; }
+  .controls .ref-btn { height: 36px; }
+  .controls .ref-btn::before, .controls .ref-btn[aria-pressed="true"]::before { content: ""; position: absolute; width: 15px; height: 15px; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(45deg); border-radius: 3px; border: 1.5px solid var(--base500); background: transparent; z-index: 0; }
+  .controls .ref-btn[aria-pressed="true"]::before { background: var(--blue); border-color: var(--blue); }
+  .controls .ref-btn:hover:not(:disabled) { background: var(--ui); }
+  .chord-result { grid-column: 1 / -1; display: grid; grid-template-columns: var(--label-axis) minmax(0,1fr); gap: var(--axis-gap); align-items: baseline; border-top: 1px solid var(--ui-3); margin-top: 4px; padding-top: 8px; }
+  .chord-result-label { font-size: 11px; font-weight: 600; letter-spacing: .10em; text-transform: uppercase; color: var(--tx-2); }
+  .exploration .recognition { min-height: 26px; line-height: 26px; font-size: 17px; }
+  .recognition .chord-link { font-size: inherit; }
+  .board-title { border-bottom-color: var(--ui); padding-bottom: 8px; }
+  .settings { margin-top: 16px; }
+  .settings .setting-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+  .settings .setting-heading { flex: 0 0 var(--label-axis); border: 0; padding: 0; }
+  .settings .group { gap: 8px; }
+  .settings .group:last-child { margin-left: auto; }
+  .settings .group > .group-label { min-width: 0; }
+  @media (min-width: 741px) {
+    /* First fret begins on the musical content axis, allowing for panel inset. */
+    .board { --lw: 81px; }
+  }
+  @media (max-width: 740px) {
+    .exploration { grid-template-columns: minmax(0,1fr); gap: 4px; }
+    .exploration .selector-heading { flex-direction: row; align-items: baseline; gap: 12px; }
+    .exploration .reference-heading { margin-top: 0; }
+    .chord-result { grid-template-columns: 1fr; gap: 2px; }
+    .settings .setting-heading { flex-basis: 100%; }
+    .settings .group:last-child { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="rotate" role="dialog" aria-modal="true" aria-label="Screen orientation">
+  <div><p>Rotate your phone to landscape for a wider fretboard.</p><button id="dismiss">Continue in portrait</button></div>
+</div>
+<main id="main">
+  <header class="page-header"><h1>Fretboard Explorer</h1><div class="share-area"><button id="share" type="button">Copy link</button><span id="feedback" role="status"></span></div></header>
+  <p class="subtitle">Explore notes and intervals across tunings. Select notes to locate them, choose a reference tone to reveal relationships, and click any position or open-string label to hear its pitch.</p>
+  <section class="controls exploration" aria-label="Musical exploration">
+    <div class="selector-heading"><h2 id="note-label">Selected notes</h2><button id="clear" type="button" aria-label="Clear selected notes">None</button></div>
+    <div class="tone-grid" id="notes" role="group" aria-labelledby="note-label"></div>
+    <div class="selector-heading reference-heading"><span id="reference-label">Reference tone</span><button id="reference-none" type="button" aria-label="Clear reference tone">None</button></div>
+    <div class="tone-grid" id="reference" role="group" aria-labelledby="reference-label"></div>
+    <div class="chord-result"><span class="chord-result-label" id="chord-result-label">Possible chords</span><p class="recognition" id="recognition" aria-live="polite" aria-labelledby="chord-result-label"></p></div>
+  </section>
+  <section class="board-panel" aria-label="Instrument fretboard"><div class="board-title"><div class="tuning-heading"><span id="tuning-caption" aria-hidden="true"></span><select id="tuning" aria-label="Instrument tuning"></select><span class="chevron" aria-hidden="true"></span></div><div class="board-meta"><span id="board-detail">6 strings</span><span class="meta-separator" aria-hidden="true">/</span><div class="fret-heading"><select id="frets" aria-label="Visible fret count"><option value="12">12 frets</option><option value="22">22 frets</option></select><span class="chevron" aria-hidden="true"></span></div></div></div><div class="board-wrap" aria-label="Fretboard positions"><div id="board" class="board"></div></div></section>
+  <section class="controls settings" aria-label="Display settings">
+    <div class="setting-group" role="group" aria-labelledby="presentation-heading"><h2 class="setting-heading" id="presentation-heading">Display</h2>
+    <div class="group"><div class="seg" id="display" role="group" aria-labelledby="presentation-heading"><button data-mode="notes">Notes</button><button data-mode="intervals">Intervals</button><button data-mode="both">Both</button></div></div>
+    <div class="group"><span class="group-label" id="spelling-label">Spelling</span><div class="seg" id="spelling" role="group" aria-labelledby="spelling-label"><button data-spelling="sharp" aria-label="Sharps">♯</button><button data-spelling="flat" aria-label="Flats">♭</button><button data-spelling="dual">Both</button></div></div>
+    </div>
+  </section>
+</main>
+<script>
+'use strict';
+const SHARP = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const FLAT  = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const INTERVALS = ['1','♭2','2','♭3','3','4','♯4/♭5','5','♭6','6','♭7','7'];
+// String 1 (high side) first; MIDI pitches preserve octave for auditioning.
+const TUNINGS = [
+  {id:'c6', name:'C6', strings:[64,60,57,55,52,48]},
+  {id:'a6', name:'A6', strings:[64,61,57,54,52,49]},
+  {id:'e7', name:'E7', strings:[64,59,56,52,50,47]},
+  {id:'oe', name:'Open E', strings:[64,59,56,52,47,40]},
+  {id:'od', name:'Open D', strings:[62,57,54,50,45,38]},
+  {id:'ogh', name:'Open G (high bass)', strings:[62,59,55,50,47,43]},
+  {id:'og', name:'Open G (low bass)', strings:[62,59,55,50,43,38]},
+  {id:'std', name:'Standard', strings:[64,59,55,50,45,40]},
+  {id:'dropd', name:'Drop D', strings:[64,59,55,50,45,38]},
+  {id:'dadgad', name:'DADGAD', strings:[62,57,55,50,45,38]},
+  {id:'uke-high-g', name:'High G', instrument:'Ukulele', strings:[69,64,60,67], thickness:[1.1,1.7,2.2,1.3]},
+  {id:'uke-low-g', name:'Low G', instrument:'Ukulele', strings:[69,64,60,55], thickness:[1.1,1.7,2.2,2.5]},
+  {id:'uke-baritone', name:'Baritone', instrument:'Ukulele', strings:[64,59,55,50]},
+  {id:'bass-std', name:'Standard', instrument:'Bass', strings:[43,38,33,28], thickness:[1.7,2.3,3,3.7]},
+  {id:'bass-dropd', name:'Drop D', instrument:'Bass', strings:[43,38,33,26], thickness:[1.7,2.3,3,3.7]}
+
+];
+// Exact pitch-class sets only; no implied tones, inversions or scale recognition.
+const CHORDS = [
+ [' major',[0,4,7]], [' minor',[0,3,7]], ['dim',[0,3,6]], ['aug',[0,4,8]],
+ ['sus2',[0,2,7]], ['sus4',[0,5,7]], ['6',[0,4,7,9]], ['m6',[0,3,7,9]],
+ ['7',[0,4,7,10]], ['maj7',[0,4,7,11]], ['m7',[0,3,7,10]], ['m(maj7)',[0,3,7,11]],
+ ['m7♭5',[0,3,6,10]], ['dim7',[0,3,6,9]], ['add9',[0,2,4,7]], ['madd9',[0,2,3,7]],
+ ['9',[0,2,4,7,10]], ['maj9',[0,2,4,7,11]], ['m9',[0,2,3,7,10]]
+];
+const defaults = () => ({tuning:'c6', selectedNotes:new Set([0,4,7]), referenceTone:0, displayMode:'notes', spelling:'dual', fretCount:12});
+let state = defaults();
+const $ = id => document.getElementById(id);
+const pc = midi => midi % 12;
+function name(n, dual = true) {
+  if(state.spelling==='flat') return FLAT[n];
+  return state.spelling==='dual' && dual && SHARP[n]!==FLAT[n] ? SHARP[n]+'/'+FLAT[n] : SHARP[n];
+}
+function pitch(midi) { const octave=Math.floor(midi/12)-1; return name(pc(midi)).split('/').map(n=>n+octave).join('/'); }
+function recognise() {
+  const matches=[];
+  for(let r=0;r<12;r++) for(const [suffix,intervals] of CHORDS) {
+    if(intervals.length===state.selectedNotes.size && intervals.every(i=>state.selectedNotes.has((r+i)%12))) {
+      const rootName = state.spelling==='dual' && SHARP[r]!==FLAT[r] ? SHARP[r]+suffix+' / '+FLAT[r]+suffix : name(r)+suffix;
+      matches.push({root:r,label:rootName});
+    }
+  }
+  return matches.sort((a,b)=>Number(b.root===state.referenceTone)-Number(a.root===state.referenceTone));
+}
+function el(tag,cls='',txt='') { const node=document.createElement(tag); node.className=cls; node.textContent=txt; return node; }
+function setPressed(button,active) {button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
+let audioCtx;
+async function playMidi(midi, tuningReference = false) {
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if(!Audio) throw Error('Unsupported audio');
+    audioCtx ||= new Audio();
+    if(audioCtx.state==='suspended') await audioCtx.resume();
+    // A small additive pluck: exact harmonic frequencies, with faster decay
+    // for upper partials. No samples, delay-line tuning or extra dependencies.
+    const t=audioCtx.currentTime, hz=440*Math.pow(2,(midi-69)/12);
+    const partials=[[1,.12,.85],[2,.065,.48],[3,.038,.28],[4,.023,.17],[5,.014,.11],[6,.008,.075]];
+    for(const [harmonic, amplitude, baseDecay] of partials) {
+      const decay = baseDecay * (tuningReference ? 2.5 : 1);
+      if(hz*harmonic>=audioCtx.sampleRate/2) continue;
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type='sine'; o.frequency.value=hz*harmonic;
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(amplitude,t+.004);
+      g.gain.exponentialRampToValueAtTime(.0001,t+decay);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t); o.stop(t+decay+.01);
+      o.onended=()=>{o.disconnect();g.disconnect();};
+    }
+  } catch(e) { $('feedback').textContent='Audio unavailable in this browser.'; }
+}
+function intervalLabel(n, matches) {
+  if(state.referenceTone===null) return '';
+  if(n===state.referenceTone && matches.some(m=>m.root===n)) return 'R';
+  return INTERVALS[(n-state.referenceTone+12)%12];
+}
+function dot(n, matches) {
+  const root=state.referenceTone===n;
+  const d=el('span','dot'+(root?' reference':''));
+  const inner=el('span','dot-inner');
+  const interval=intervalLabel(n, matches);
+  const labels=name(n).split('/');
+  if(state.displayMode==='intervals') {inner.textContent=interval; if(interval.length>3)d.classList.add('dual');}
+  else if(state.displayMode==='both') {inner.append(el('span','',labels.join('/')),el('small','',interval)); if(labels.length>1)d.classList.add('dual');}
+  else {inner.append(el('span','',labels[0])); if(labels.length>1)inner.append(el('small','',labels[1]));}
+  d.append(inner);
+  return d;
+}
+function buildBoard(matches) {
+  const board=$('board'), wrap=board.parentElement, scroll=wrap.scrollLeft;
+  const focused=document.activeElement?.dataset.position;
+  board.replaceChildren();
+  const tuning=TUNINGS.find(t=>t.id===state.tuning);
+  $('board-detail').textContent=`${tuning.strings.length} strings`;
+  board.style.setProperty('--fret-count',state.fretCount);
+  const header=el('div','row header');header.append(el('div','label'),el('div','nut',''));
+  for(let f=1;f<=state.fretCount;f++)header.append(el('div','cell'+(f===12?' octave':''),f));
+  board.append(header);
+  tuning.strings.forEach((open,s)=>{
+    const row=el('div','row string');
+    const label=el('div','label');
+    const openLabel=el('button','string-note',name(pc(open))); openLabel.type='button';
+    openLabel.dataset.position=`open-${s}`;
+    const hz=440*Math.pow(2,(open-69)/12);
+    openLabel.title=`Play ${pitch(open)} · ${hz.toFixed(2)} Hz`;
+    openLabel.setAttribute('aria-label',`Tune string ${s+1}: ${pitch(open)}, ${hz.toFixed(2)} Hz`);
+    openLabel.addEventListener('click',()=>playMidi(open,true));
+    label.append(el('span','',`${s+1} ·\u00a0`),openLabel);
+    row.append(label);
+    for(let f=0;f<=state.fretCount;f++) {
+      const midi=open+f,n=pc(midi), b=el('button',f===0?'nut':'cell fret'); b.type='button';
+      b.dataset.position=`${s}-${f}`; b.style.setProperty('--sh',(tuning.thickness?.[s] ?? (1+s*.35))+'px'); if(f===12)b.classList.add('octave');
+      b.setAttribute('aria-label',`String ${s+1}, fret ${f}, ${pitch(midi)}${state.selectedNotes.has(n)?', selected':''}${state.referenceTone===n?', reference tone':''}`);
+      b.title=`String ${s+1} · ${f===0?'Open':'Fret '+f} · ${pitch(midi)}`;
+      if(state.selectedNotes.has(n))b.append(dot(n, matches));
+      b.addEventListener('click',()=>playMidi(midi)); row.append(b);
+    }
+    board.append(row);
+  });
+  const markers=el('div','row marker-row');markers.append(el('div','label'),el('div','nut'));
+  for(let f=1;f<=state.fretCount;f++){const c=el('div','cell'+(f===12?' octave':''));if([3,5,7,9,15,17,19,21].includes(f))c.append(el('span','mk'));if(f===12)c.append(el('span','mk'),el('span','mk'));markers.append(c);}
+  board.append(markers); wrap.scrollLeft=scroll;
+  if(focused)board.querySelector(`[data-position="${focused}"]`)?.focus({preventScroll:true});
+}
+function render() {
+  $('tuning').value=state.tuning;
+  const tuning=TUNINGS.find(t=>t.id===state.tuning);
+  $('tuning-caption').textContent=tuning.instrument&&tuning.instrument!=='Guitar'?tuning.instrument+' · '+tuning.name:tuning.name;
+  for(const b of $('reference').children){const n=Number(b.dataset.note);b.replaceChildren();b.title='Set '+name(n)+' as reference tone';b.setAttribute('aria-label','Reference tone: '+name(n));setPressed(b,state.referenceTone===n);}
+  setPressed($('reference-none'),state.referenceTone===null);
+  $('reference-none').disabled=state.referenceTone===null;
+  $('clear').disabled=state.selectedNotes.size===0;
+  for(const b of $('notes').children){const n=Number(b.dataset.note);b.replaceChildren();const labels=name(n).split('/');b.append(el('span','',labels[0]));if(labels.length>1)b.append(el('small','',labels[1]));b.setAttribute('aria-label',name(n));setPressed(b,state.selectedNotes.has(n));}
+  $('frets').value=String(state.fretCount);
+  for(const b of $('display').children){b.disabled=state.referenceTone===null&&b.dataset.mode!=='notes';setPressed(b,b.dataset.mode===state.displayMode);}
+  for(const b of $('spelling').children)setPressed(b,b.dataset.spelling===state.spelling);
+  const matches=recognise(); $('recognition').replaceChildren();
+  $('chord-result-label').style.visibility=matches.length?'visible':'hidden';
+  if(matches.length){
+    const recognition=$('recognition');
+    matches.forEach((m,i)=>{
+      if(i) recognition.append(document.createTextNode(' · '));
+      const link=el('button','chord-link',m.label); link.type='button';
+      link.title='Set reference tone to '+name(m.root);
+      link.setAttribute('aria-label',m.label+' — set reference tone to '+name(m.root));
+      link.addEventListener('click',()=>{
+        state.referenceTone=m.root;
+        render();
+        [...recognition.querySelectorAll('.chord-link')].find(b=>b.textContent===m.label)?.focus({preventScroll:true});
+      });
+      recognition.append(link);
+    });
+  }
+  buildBoard(matches);saveHash();
+}
+function saveHash(){const p=new URLSearchParams({t:state.tuning,n:[...state.selectedNotes].sort((a,b)=>a-b).join(','),r:state.referenceTone===null?'none':state.referenceTone,d:state.displayMode,s:state.spelling,f:state.fretCount});try{history.replaceState(null,'','#'+p.toString());}catch(e){/* local browser may restrict history */}}
+function loadHash(){state=defaults();const p=new URLSearchParams(location.hash.slice(1));if(TUNINGS.some(t=>t.id===p.get('t')))state.tuning=p.get('t');if(p.has('n'))state.selectedNotes=new Set(p.get('n').split(',').filter(x=>/^(?:[0-9]|1[01])$/.test(x)).map(Number));if(p.get('r')==='none')state.referenceTone=null;else if(p.has('r')&&/^(?:[0-9]|1[01])$/.test(p.get('r')))state.referenceTone=Number(p.get('r'));if(['notes','intervals','both'].includes(p.get('d')))state.displayMode=p.get('d');if(['sharp','flat','dual'].includes(p.get('s')))state.spelling=p.get('s');if(['12','22'].includes(p.get('f')))state.fretCount=Number(p.get('f'));if(state.referenceTone===null)state.displayMode='notes';}
+function init(){
+  for(const instrument of ['Guitar','Ukulele','Bass']) {
+    const group=document.createElement('optgroup'); group.label=instrument;
+    for(const t of TUNINGS.filter(t=>(t.instrument||'Guitar')===instrument)) {
+      // Group headings identify instruments in the expanded menu.
+      group.append(new Option(t.name,t.id));
+    }
+    $('tuning').append(group);
+  }
+  SHARP.forEach((n,i)=>{const b=el('button','ref-btn',n);b.type='button';b.dataset.note=i;b.addEventListener('click',()=>{state.referenceTone=state.referenceTone===i?null:i;if(state.referenceTone===null)state.displayMode='notes';render();});$('reference').append(b);});
+  $('reference-none').addEventListener('click',()=>{state.referenceTone=null;state.displayMode='notes';render();});
+  SHARP.forEach((n,i)=>{const b=el('button','note-btn',n);b.dataset.note=i;b.addEventListener('click',()=>{if(state.selectedNotes.has(i))state.selectedNotes.delete(i);else state.selectedNotes.add(i);render();});$('notes').append(b);});
+  $('tuning').addEventListener('change',e=>{state.tuning=e.target.value;render();});
+  $('clear').addEventListener('click',()=>{state.selectedNotes.clear();render();});
+  $('frets').addEventListener('change',e=>{state.fretCount=Number(e.target.value);render();});
+  for(const b of $('display').children)b.addEventListener('click',()=>{state.displayMode=b.dataset.mode;render();});
+  for(const b of $('spelling').children)b.addEventListener('click',()=>{state.spelling=b.dataset.spelling;render();});
+  $('share').addEventListener('click',async()=>{saveHash();try{await navigator.clipboard.writeText(location.href);$('feedback').textContent=location.protocol==='file:'?'Local file link copied (works on this device).':'Link copied.';}catch(e){$('feedback').textContent='Copy the URL from your address bar to bookmark this setup.';}});
+  const portrait=matchMedia('(orientation: portrait) and (max-width: 600px)');let dismissed=false;
+  function rotation(){const show=portrait.matches&&!dismissed;$('main').inert=show;if(show)$('dismiss').focus();}
+  $('dismiss').addEventListener('click',()=>{dismissed=true;$('rotate').classList.add('hidden');rotation();$('notes').firstElementChild.focus();});portrait.addEventListener('change',rotation);
+  window.addEventListener('hashchange',()=>{loadHash();render();});loadHash();render();rotation();
+}
+init();
+</script>
+</body>
+</html>
