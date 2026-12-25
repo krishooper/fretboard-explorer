@@ -6,7 +6,7 @@ Version 32 · December 2026
 
 The distributable is one offline-capable HTML file, `index.html`, with embedded CSS and vanilla JavaScript. No frameworks, build step or third-party runtime dependencies. Git history starts with version 32, originally committed as `lap-steel-32.html`.
 
-Typography: DM Sans upright variable font (weight 100–1000, optical size 9–40), converted from the supplied official TTF to WOFF2 and embedded as a data URL in CSS. The original SIL Open Font License 1.1 is included in an HTML comment. No network request is needed. Sharp and flat glyphs are absent in DM Sans and use the system fallback stack. The full upright font is retained, not subsetted.
+Typography: `body` sets the font stack to `-apple-system, BlinkMacSystemFont, Inter, "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif`. Buttons and selectors inherit it. The browser uses locally available fonts, including fallback glyphs for sharps and flats. This replaces the embedded DM Sans font used in version 32.
 
 - Configuration: `TUNING_DEFINITIONS`, `TUNINGS`, `CHORDS`, pitch and interval tables. Tuning definitions specify instrument, sounding pitches in scientific pitch notation, and optional string thickness. String 1 comes first. `pitchToMidi` derives numeric pitches.
 - Music theory: `pitchClass`, `midiToFrequency`, `recogniseChords`, `intervalLabel`, `formatNoteName`, `formatPitchName`, `presentChords`. Recognition returns root and suffix, independent of spelling, reference or DOM. Presentation sorts reference-matching chords first and formats spellings.

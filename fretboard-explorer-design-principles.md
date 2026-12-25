@@ -83,7 +83,9 @@ Compactness is not density. Give related controls enough room to distinguish the
 
 ### Typography
 
-DM Sans (embedded upright variable WOFF2), Helvetica Neue, Helvetica, Arial, sans-serif. No external font dependency. DM Sans adds warmth while remaining neutral; musical accidentals use system fallback glyphs. Use a confident, tightly tracked title, restrained body copy and 13px semibold sentence-case control labels in primary text colour with normal tracking. Equivalent labels share size, weight, colour and tracking. Typical weights: 400, 500 and 600. Reserve small uppercase, letterspaced typography for instrument metadata. The actionable fret-count selector is darker than the descriptive string count. Use tabular numerals throughout the fretboard and metadata. String numbers are muted and regular; open-note spellings are darker and heavier. Do not hide essential information in faint text.
+Use locally installed fonts in this order: `-apple-system, BlinkMacSystemFont, Inter, "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif`. Keep the app lightweight by avoiding embedded or downloaded fonts.
+
+Use a confident, tightly tracked title, restrained body copy and 13px semibold sentence-case control labels in primary text colour with normal tracking. Equivalent labels share size, weight, colour and tracking. Typical weights: 400, 500 and 600. Reserve small uppercase, letterspaced typography for instrument metadata. The actionable fret-count selector is darker than the descriptive string count. Use tabular numerals throughout the fretboard and metadata. String numbers are muted and regular; open-note spellings are darker and heavier. Do not hide essential information in faint text.
 
 ### Colour
 
