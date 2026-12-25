@@ -1,4 +1,4 @@
-// Development companion: node fretboard-explorer-tests.cjs [v31 HTML] [v30 HTML]
+// Development companion: node fretboard-explorer-tests.cjs [current HTML] [v30 HTML]
 // No dependencies. Tests the actual embedded musical/state functions, not a copy.
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -10,7 +10,7 @@ const load = file => {
   vm.runInContext(script,ctx);
   return code => JSON.parse(vm.runInContext(`JSON.stringify(${code})`,ctx));
 };
-const current=load(process.argv[2] || path.join(__dirname,'lap-steel-31.html'));
+const current=load(process.argv[2] || path.join(__dirname,'index.html'));
 assert.equal(current('pitchToMidi("C3")'),48);
 assert.equal(current('pitchToMidi("Bb3")'),58);
 assert.equal(current('midiToFrequency(69)'),440);

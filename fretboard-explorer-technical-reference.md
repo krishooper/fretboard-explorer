@@ -4,7 +4,7 @@ Version 32 · December 2026
 
 ## Architecture
 
-The distributable is one offline-capable HTML file, with embedded CSS and vanilla JavaScript. No frameworks, build step or third-party runtime dependencies. Keep prior numbered versions for comparison.
+The distributable is one offline-capable HTML file, `index.html`, with embedded CSS and vanilla JavaScript. No frameworks, build step or third-party runtime dependencies. Git history starts with version 32, originally committed as `lap-steel-32.html`.
 
 Typography: DM Sans upright variable font (weight 100–1000, optical size 9–40), converted from the supplied official TTF to WOFF2 and embedded as a data URL in CSS. The original SIL Open Font License 1.1 is included in an HTML comment. No network request is needed. Sharp and flat glyphs are absent in DM Sans and use the system fallback stack. The full upright font is retained, not subsetted.
 
@@ -17,7 +17,7 @@ Typography: DM Sans upright variable font (weight 100–1000, optical size 9–4
 
 ## Testing
 
-Run `node fretboard-explorer-tests.cjs` from the directory containing the test file and `lap-steel-31.html` (or pass the version 32 path explicitly). Optionally keep `lap-steel-30.html` in the same directory to enable the exhaustive comparison. Alternate HTML paths may be passed as first and second arguments. Node is a development-only dependency; the application does not need it.
+Run `node fretboard-explorer-tests.cjs` to test `index.html`. If `lap-steel-30.html` is present alongside the test file, the suite also runs the exhaustive comparison against version 30. To use a baseline stored elsewhere, run `node fretboard-explorer-tests.cjs index.html /path/to/lap-steel-30.html`. Node is a development-only dependency; the application does not need it.
 
 Verified: unit checks for pitches, intervals, exact recognition, ambiguity, hash parsing/round-trip and state normalisation; all 4,096 pitch-class subsets agree with v30 for default reference and dual spelling; all tuning MIDI pitches and string-thickness definitions agree. Chromium smoke checks on v30, v31 technical checkpoint and v31 final covered selection, reference changes via chord links, disabled display/None states, four/six strings, 22 frets and spelling. Final 390px portrait view had no page overflow after dismissing the prompt. Desktop and portrait screenshots inspected; no page JavaScript errors during these checks.
 

@@ -2,7 +2,7 @@
 ## Design principles & guidelines
 
 **Living document · Revision 3 · December 2026**  
-Baseline: HTML version 32. Versions 30 and 31 retained for comparison.
+Baseline: HTML version 32. Git history begins with this version.
 
 ## 1. Purpose
 
@@ -123,7 +123,7 @@ Open-string names and fretboard positions audition accurate pitches regardless o
 
 Keep one standalone HTML file with vanilla JavaScript and CSS. State is the single source of truth (tuning, selected notes, reference tone, display mode, spelling, fret count). Derive recognition, labels, string count and fretboard positions rather than store duplicated state. Preserve bookmarkable URL state and validate input. Use native controls where practical, and keep keyboard access and focus intact across rendering.
 
-Maintain semantic colour and spacing variables, including a common label width, column gap, selector gap and panel inset. Derive the board alignment from these relationships. Consolidate accumulated CSS overrides once composition is stable; do not bundle a large refactor with a visual experiment unless necessary. Preserve prior numbered versions for comparison.
+Maintain semantic colour and spacing variables, including a common label width, column gap, selector gap and panel inset. Derive the board alignment from these relationships. Consolidate accumulated CSS overrides once composition is stable; do not bundle a large refactor with a visual experiment unless necessary. Keep the app in `index.html` and use Git history to compare revisions.
 
 Test musical pitch and interval correctness, exact chord recognition and ambiguous matches; test selection independence, state restoration, four- and six-string layouts, reentrant tuning, 12/22-fret views, clipping at the nut, keyboard focus and mobile overflow. Inspect actual browser rendering, especially Safari on macOS/iOS. Source inspection or syntax validation alone is not a visual or audio test.
 
