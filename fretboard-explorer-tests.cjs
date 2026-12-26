@@ -36,9 +36,9 @@ console.log('Musical logic and state tests passed.');
 const baseline=process.argv[3] || path.join(__dirname,'lap-steel-30.html');
 if(fs.existsSync(baseline)) {
   const old=load(baseline);
-  assert.deepEqual(current('TUNINGS.map(t=>[t.id,t.strings,t.thickness||null])'),old('TUNINGS.map(t=>[t.id,t.strings,t.thickness||null])'));
+  assert.deepEqual(current('TUNINGS.map(t=>[t.id,t.strings])'),old('TUNINGS.map(t=>[t.id,t.strings])'));
   const oldResults=old(`Array.from({length:4096},(_,mask)=>{state.selectedNotes=new Set(Array.from({length:12},(_,i)=>i).filter(i=>mask&(1<<i)));return recognise()})`);
   const newResults=current(`Array.from({length:4096},(_,mask)=>presentChords(recogniseChords(new Set(Array.from({length:12},(_,i)=>i).filter(i=>mask&(1<<i)))),0,'dual'))`);
   assert.deepEqual(newResults,oldResults);
-  console.log('All 4,096 pitch-class subsets match v30 chord results; all tuning pitches and thicknesses match.');
+  console.log('All 4,096 pitch-class subsets match v30 chord results; all tuning pitches match.');
 }

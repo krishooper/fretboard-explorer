@@ -59,7 +59,7 @@ Initial state: C6, C–E–G selected, C reference, note names, dual spelling, 2
 - Header: keep the page title at the top and Copy link at upper right. On phones, keep How to use near the title in both orientations. Expand the instructions in place.
 - Exploration surface: Selected notes and Reference tone form one coordinated two-row chromatic selector. Twelve aligned pitch columns share labels; the reference row uses diamonds instead of repeating note names. Left label column includes subordinate None actions. Preserve both selectors' independence.
 - Recognition: Possible chords follows both rows, aligned to the content axis. A fine rule and larger clickable chord names provide emphasis without another container. Reserve space for an empty result; allow wrapping for multiple matches.
-- Fretboard: the primary contained surface. Put tuning and the current string count in its header. Keep metadata outside horizontal scrolling.
+- Fretboard: the primary contained surface. Show the instrument and tuning in the header. Keep the header outside horizontal scrolling.
 - On landscape phones, place one slim bar for tuning, Possible chords and Notes directly under the page header. Fit six strings and 12 frets on first view. Notes reveals the two aligned selector rows in place. Show part of fret 13 as a cue to scroll through fret 22. Keep the Possible chords label visible even when there are no matches.
 - Display: subordinate controls beneath the fretboard, with consistent peer treatment for Display and Spelling.
 
@@ -100,25 +100,25 @@ Use warm, paper-like neutral surfaces and restrained blue accents from [Flexoki]
 | Primary / muted / faint text | `#100F0F`, `#6F6E69`, `#B7B5AC` |
 | Selected fretboard notes | `#205EA6` |
 | Reference marker | `#163B66` |
-| Quiet control selection | `#E1ECEB`, border `#ABCFE2` |
+| Selected notes and segmented controls | `#E6E4D9` |
 
 The fretboard has the strongest chromatic emphasis. Form selection is a quieter indication of state. Use colour as information, not ornament; test contrast rather than assuming palette membership ensures accessibility.
 
 ### Geometry and interaction cues
 
 - Circular markers locate selected notes. Rounded diamonds identify reference tones. Keep text upright and allow for the rotated footprint at the nut and at narrow widths. Flat pigment-like fills, no decorative shadows; reference outline is functional.
-- Reference selector diamonds echo the musical diagram and lap steel marker conventions: outline when inactive, filled blue when selected.
+- Reference selector diamonds echo the musical diagram and lap steel marker conventions: outline when inactive, filled dark blue when selected.
 - Chevrons indicate editable properties; blue text links indicate subordinate actions; neutral text describes properties. Action links may use native button semantics. Hover, focus and touch behaviour must remain discoverable.
 - Segmented controls indicate mutually exclusive options. Separate note buttons indicate multiple selection. Do not use the same treatment for these two interaction models.
 - Fret lines stay inside the instrument, not the number or marker legends. No string lines behind the nut. Emphasise the octave subtly; preserve negative space for pattern recognition.
 
 ### Interaction states
 
-Use restrained, consistent visual signals. Default controls retain a neutral border and primary text; hover gives a subtle surface or border change; selection uses blue and the quiet selection tint, or a filled blue diamond for reference selection. Focus uses a visible blue outline, including when the selected control is focused. Disabled actions are visibly unavailable and do not respond to activation. None actions use muted, non-underlined text when disabled. Respect each control's geometry and semantic role rather than force identical appearances.
+Use restrained, consistent visual signals. Default controls retain a neutral border and primary text; hover gives a subtle surface or border change; selected note buttons and segmented controls share a warm grey fill and primary text. A filled dark blue diamond marks the selected reference tone. Focus uses a visible blue outline, including when the selected control is focused. Disabled actions are visibly unavailable and do not respond to activation. None actions use muted, non-underlined text when disabled. Respect each control's geometry and semantic role rather than force identical appearances.
 
 ## 6. Instrument and playback behaviour
 
-The renderer derives string count from the tuning definition. Guitar includes lap steel and resonator tunings without redundant categories; Ukulele and Bass form their own option groups. Define tunings in readable scientific pitch notation, then derive actual open-string MIDI values, including reentrant ukulele and bass octaves. Use per-tuning string thickness where appropriate; do not assume monotonically increasing pitch or gauge. Show 22 frets for every tuning, with the open strings at the left and the string labels pinned during scrolling.
+The renderer derives string count from the tuning definition. Guitar includes lap steel and resonator tunings without redundant categories; Ukulele and Bass form their own option groups. Define tunings in readable scientific pitch notation, then derive actual open-string MIDI values, including reentrant ukulele and bass octaves. Draw every string at the same thickness across all tunings. Show 22 frets for every tuning, with the open strings at the left and the string labels pinned during scrolling.
 
 Open-string names and fretboard positions audition accurate pitches regardless of selection. Open-string tuning references have a longer decay. Audio uses lightweight additive synthesis, with no samples or external services. Do not add strumming or a voicing engine merely to improve audio fidelity.
 

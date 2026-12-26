@@ -83,34 +83,34 @@
   /* Mutually exclusive options share a single segmented control. */
   .seg {
     display: inline-flex;
-    flex-wrap: nowrap;
-    gap: 0;
-    border: 1px solid var(--ui-3);
-    border-radius: 4px;
+    height: var(--control-height);
+    padding: 2px;
+    gap: 2px;
+    background: color-mix(in srgb, var(--bg) 50%, white);
+    border: 1px solid var(--ui-2);
+    border-radius: 8px;
   }
   .seg button {
-    position: relative;
+    padding: 0 12px;
     border: 0;
-    border-radius: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--tx-2);
+    font-weight: 500;
     white-space: nowrap;
   }
-  .seg button + button { border-left: 1px solid var(--ui-3); }
-  .seg button:first-child { border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
-  .seg button:last-child { border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
-  .seg button:focus-visible { z-index: 1; outline-offset: -2px; }
-  .controls .seg button[aria-pressed="true"],
-  .controls .seg button[aria-pressed="true"]:hover:not(:disabled) {
-    border-color: var(--ui-3);
+  .seg button:focus-visible { outline-offset: -2px; }
+  .seg button:hover:not(:disabled):not([aria-pressed="true"]) {
+    background: var(--bg-2);
+    color: var(--tx);
   }
-  /* Secondary emphasis: selected form options, not fretboard notes. */
-  .controls button[aria-pressed="true"] {
-    background: var(--blue-light);
-    border-color: var(--selection-border);
-    color: var(--blue);
+  .seg button[aria-pressed="true"],
+  .controls .note-btn[aria-pressed="true"] {
+    background: var(--ui);
+    color: var(--tx);
   }
-  .controls button[aria-pressed="true"]:hover:not(:disabled) {
-    border-color: var(--blue);
-  }
+  .controls .note-btn[aria-pressed="true"] { border-color: var(--base500); }
+  .controls .note-btn[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--base600); }
 
   .notes { display: flex; flex-wrap: wrap; gap: 4px; }
   .note-btn { min-width: 48px; font-weight: 600; }
@@ -182,13 +182,13 @@
   .string .nut { cursor: pointer; }
   .string .cell:hover, .string .nut:hover { background: var(--ui); }
 
-  /* String lines (thickness set per string via --sh) */
+  /* String lines */
   .string .cell::before {
     content: "";
     position: absolute;
     left: 0; right: 0;
     top: 50%;
-    height: var(--sh, 1.5px);
+    height: 1.5px;
     background: var(--base500);
     transform: translateY(-50%);
     pointer-events: none;
@@ -237,8 +237,7 @@
 
 
   .group-label { color: var(--tx-2); font-weight: 600; }
-  .group select, .controls .seg { height: var(--control-height); }
-  .controls .seg button { padding-top: 0; padding-bottom: 0; }
+  .group select { height: var(--control-height); }
   .controls #clear {
     background: transparent;
     border: 0;
@@ -306,7 +305,6 @@
   .controls .ref-btn { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 44px; padding: 0; border: 0; background: transparent; color: var(--tx-2); }
   .controls .ref-btn small { font-size: 10px; line-height: 1; }
   .controls .ref-btn[aria-pressed="true"] { background: transparent; color: var(--blue); font-weight: 600; }
-  .ref-btn[aria-pressed="true"]::before { content: ""; position: absolute; width: 27px; height: 27px; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(45deg); border-radius: 6px; background: var(--blue-light); border: 1px solid var(--selection-border); z-index: -1; }
   .settings { border: 0; border-radius: 0; padding-inline: 0; margin-top: 16px; grid-template-columns: minmax(0,1fr) auto; gap: 10px 24px; }
   .settings .group > label, .settings .group > .group-label { min-width: 65px; font-size: 13px; }
   .settings .group { flex-wrap: nowrap; }
@@ -318,7 +316,6 @@
     .tone-grid { gap: 2px; }
     .tone-grid .note-btn, .tone-grid .ref-btn { font-size: 11px; }
     .tone-grid small { font-size: 9px; }
-    .ref-btn[aria-pressed="true"]::before { width: 19px; height: 19px; border-radius: 4px; }
     .settings .group > label, .settings .group > .group-label { min-width: 65px; }
   }
 
@@ -340,8 +337,7 @@
   .recognition { min-height: 20px; }
   .board-panel { background: var(--bg-2); border: 1px solid var(--ui-2); border-radius: 4px; padding: 16px; }
   .board-title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--ui-3); padding-bottom: 12px; }
-  #board-tuning { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; font-weight: 600; }
-  #board-detail { color: var(--tx-2); font-size: 10px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
+  #board-tuning { margin: 0; line-height: 1.2; letter-spacing: -.02em; font-weight: 600; }
   .board-wrap { border: 0; border-radius: 0; padding: 0 0 8px; }
   .header .cell, .row.string .label { font-variant-numeric: tabular-nums; }
   .mk { background: var(--base500); width: 6px; height: 6px; }
@@ -361,7 +357,6 @@
     .board-panel { padding: 10px; }
     #board-tuning { font-size: 20px; }
     .settings .group > label, .settings .group > .group-label { min-width: 64px; }
-    .settings .group { gap: 8px; }
     .settings .seg button { padding-inline: 8px; }
   }
 
@@ -401,15 +396,10 @@
   .tone-grid .note-btn, .tone-grid .ref-btn { font-size: 13px; font-weight: 500; }
   .tone-grid .note-btn small, .tone-grid .ref-btn small { font-size: inherit; font-weight: inherit; line-height: 1; color: inherit; }
   .tone-grid .ref-btn[aria-pressed="true"] { font-weight: 600; }
-  .ref-btn[aria-pressed="true"]::before { width: 30px; height: 30px; }
   .settings { grid-template-columns: 1fr; }
-  .settings .setting-group { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 32px; }
-  .settings .setting-heading { grid-column: 1 / -1; }
-  @media (max-width: 740px) { .settings .setting-group { grid-template-columns: 1fr; gap: 12px; } }
   @media (max-width: 600px) {
     #tuning-caption { font-size: 20px; }
     .tone-grid .note-btn, .tone-grid .ref-btn { font-size: 11px; }
-    .ref-btn[aria-pressed="true"]::before { width: 24px; height: 24px; }
   }
   /* Shared compositional grid and compact working surface. */
   :root { --space: 4px; --label-axis: 132px; --axis-gap: calc(4 * var(--space)); --selector-gap: calc(2 * var(--space)); --selector-inset: calc(3 * var(--space)); --panel-inset: 16px; --radius: 4px; }
@@ -455,8 +445,8 @@
   .exploration .reference-heading, .exploration #reference { margin-top: var(--selector-gap); }
   .tone-grid .note-btn { min-height: 44px; }
   .controls .ref-btn { height: 36px; }
-  .controls .ref-btn::before, .controls .ref-btn[aria-pressed="true"]::before { content: ""; position: absolute; width: 15px; height: 15px; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(45deg); border-radius: 3px; border: 1.5px solid var(--base500); background: transparent; z-index: 0; }
-  .controls .ref-btn[aria-pressed="true"]::before { background: var(--blue); border-color: var(--blue); }
+  .controls .ref-btn::before { content: ""; position: absolute; width: 15px; height: 15px; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(45deg); border-radius: 3px; border: 1.5px solid var(--base500); background: transparent; z-index: 0; }
+  .controls .ref-btn[aria-pressed="true"]::before { background: var(--blue-deep); border-color: var(--blue-deep); }
   .controls .ref-btn:hover:not(:disabled) { background: var(--ui); }
   .chord-result { grid-column: 1 / -1; display: grid; grid-template-columns: var(--label-axis) minmax(0,1fr); gap: var(--axis-gap); align-items: baseline; border-top: 1px solid var(--ui-3); margin-top: var(--selector-inset); padding-top: 8px; }
   .selector-heading h2, #reference-label, .chord-result-label, .settings .setting-heading, .settings .group > .group-label { font-size: 13px; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--tx); }
@@ -465,10 +455,9 @@
   .recognition .chord-link { font-size: inherit; }
   .board-title { border-bottom-color: var(--ui); padding-bottom: 8px; }
   .settings { margin-top: 16px; }
-  .settings .setting-group { display: grid; grid-template-columns: var(--label-axis) max-content var(--label-axis) max-content; align-items: center; gap: var(--axis-gap); }
-  .settings .setting-heading { grid-column: auto; border: 0; padding: 0; }
+  .settings .setting-group { grid-template-columns: max-content max-content; column-gap: calc(48px + var(--axis-gap)); }
+  .settings .setting-heading { border: 0; padding: 0; }
   .settings .group { gap: var(--axis-gap); }
-  .settings .group:last-child { display: contents; }
   .settings .group > .group-label { min-width: 0; }
   @media (min-width: 741px) {
     /* First fret begins on the musical content axis, allowing for panel inset. */
@@ -480,19 +469,18 @@
     .exploration .reference-heading { margin-top: var(--selector-gap); }
     .exploration #reference { margin-top: 0; }
     .chord-result { grid-template-columns: 1fr; gap: 2px; margin-top: calc(var(--selector-inset) - var(--space)); }
-    .settings .setting-group { grid-template-columns: minmax(76px,var(--label-axis)) minmax(0,1fr); gap: 12px var(--axis-gap); }
+    .settings .setting-group { grid-template-columns: minmax(0,1fr); }
     .settings .seg { width: max-content; max-width: 100%; }
   }
   /* Interaction and metadata refinements. */
   .board-panel { padding: var(--panel-inset); border-radius: var(--radius); }
-  #board-detail, .board { font-variant-numeric: tabular-nums; }
-  .tone-grid .note-btn:hover:not(:disabled):not([aria-pressed="true"]), .settings .seg button:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--bg-2); border-color: var(--base300); }
-  .controls .ref-btn:hover:not(:disabled)::before { border-color: var(--blue); }
-  .controls .ref-btn[aria-pressed="true"]:hover:not(:disabled)::before { background: var(--blue-deep); border-color: var(--blue-deep); }
+  .board { font-variant-numeric: tabular-nums; }
+  .tone-grid .note-btn:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--bg-2); border-color: var(--base300); }
+  .controls .ref-btn:hover:not(:disabled):not([aria-pressed="true"])::before { border-color: var(--blue); }
   @media (max-width: 600px) {
     :root { --panel-inset: 10px; }
     .exploration .tone-grid { gap: 2px; }
-    .settings .setting-group { grid-template-columns: 76px minmax(0,1fr); gap: 12px 8px; }
+    .settings .group { gap: 8px; }
   }
 
   /* Short landscape screens: keep the instrument and its controls together. */
@@ -520,7 +508,6 @@
   .compact h1, .compact .phone-help { grid-area: 1 / 1; }
   .compact .phone-help summary { margin-left: auto; min-height: 42px; padding-bottom: 0; }
   .compact #share { min-height: 42px; }
-  .compact #board-detail { display: none; }
   .compact .board-panel { padding: 0; border: 0; background: var(--bg-2); }
   .compact .board-title {
     display: grid;
@@ -625,14 +612,13 @@
   <section class="board-panel" aria-label="Instrument fretboard">
     <div class="board-title">
       <div class="tuning-heading"><span id="tuning-caption" aria-hidden="true"></span><select id="tuning" aria-label="Instrument tuning"></select><span class="chevron" aria-hidden="true"></span></div>
-      <span id="board-detail">6 strings</span>
       <button type="button" id="notes-toggle" aria-controls="exploration" aria-expanded="false">Notes</button>
     </div>
     <div class="board-wrap" aria-label="Fretboard positions"><div id="board" class="board"></div></div>
   </section>
   <section class="controls settings" aria-label="Display settings">
-    <div class="setting-group" role="group" aria-labelledby="presentation-heading"><h2 class="setting-heading" id="presentation-heading">Display</h2>
-    <div class="group"><div class="seg" id="display" role="group" aria-labelledby="presentation-heading"><button data-mode="notes">Notes</button><button data-mode="intervals">Intervals</button><button data-mode="both">Both</button></div></div>
+    <div class="setting-group" role="group" aria-labelledby="presentation-heading">
+    <div class="group"><h2 class="setting-heading" id="presentation-heading">Display</h2><div class="seg" id="display" role="group" aria-labelledby="presentation-heading"><button data-mode="notes">Notes</button><button data-mode="intervals">Intervals</button><button data-mode="both">Both</button></div></div>
     <div class="group"><span class="group-label" id="spelling-label">Spelling</span><div class="seg" id="spelling" role="group" aria-labelledby="spelling-label"><button data-spelling="sharp" aria-label="Sharps">♯</button><button data-spelling="flat" aria-label="Flats">♭</button><button data-spelling="dual">Both</button></div></div>
     </div>
   </section>
@@ -654,11 +640,11 @@ const TUNING_DEFINITIONS = [
   {id:'std', name:'Standard', instrument:'Guitar', pitches:['E4','B3','G3','D3','A2','E2']},
   {id:'dropd', name:'Drop D', instrument:'Guitar', pitches:['E4','B3','G3','D3','A2','D2']},
   {id:'dadgad', name:'DADGAD', instrument:'Guitar', pitches:['D4','A3','G3','D3','A2','D2']},
-  {id:'uke-high-g', name:'High G', instrument:'Ukulele', pitches:['A4','E4','C4','G4'], thickness:[1.1,1.7,2.2,1.3]},
-  {id:'uke-low-g', name:'Low G', instrument:'Ukulele', pitches:['A4','E4','C4','G3'], thickness:[1.1,1.7,2.2,2.5]},
+  {id:'uke-high-g', name:'High G', instrument:'Ukulele', pitches:['A4','E4','C4','G4']},
+  {id:'uke-low-g', name:'Low G', instrument:'Ukulele', pitches:['A4','E4','C4','G3']},
   {id:'uke-baritone', name:'Baritone', instrument:'Ukulele', pitches:['E4','B3','G3','D3']},
-  {id:'bass-std', name:'Standard', instrument:'Bass', pitches:['G2','D2','A1','E1'], thickness:[1.7,2.3,3,3.7]},
-  {id:'bass-dropd', name:'Drop D', instrument:'Bass', pitches:['G2','D2','A1','D1'], thickness:[1.7,2.3,3,3.7]}
+  {id:'bass-std', name:'Standard', instrument:'Bass', pitches:['G2','D2','A1','E1']},
+  {id:'bass-dropd', name:'Drop D', instrument:'Bass', pitches:['G2','D2','A1','D1']}
 
 ];
 function pitchToMidi(pitch) {
@@ -805,7 +791,6 @@ function renderFretboard(matches) {
   const focused=document.activeElement?.dataset.position;
   board.replaceChildren();
   const tuning=TUNINGS.find(t=>t.id===state.tuning);
-  $('board-detail').textContent=`${tuning.strings.length} strings`;
   const header=el('div','row header');header.append(el('div','label'),el('div','nut',''));
   for(let f=1;f<=FRET_COUNT;f++)header.append(el('div','cell'+(f===12?' octave':''),f));
   board.append(header);
@@ -826,7 +811,8 @@ function renderFretboard(matches) {
     row.append(label);
     for(let f=0;f<=FRET_COUNT;f++) {
       const midi=open+f,n=pitchClass(midi), b=el('button',f===0?'nut':'cell fret'); b.type='button';
-      b.dataset.position=`${s}-${f}`; b.style.setProperty('--sh',(tuning.thickness?.[s] ?? (1+s*.35))+'px'); if(f===12)b.classList.add('octave');
+      b.dataset.position=`${s}-${f}`;
+      if(f===12)b.classList.add('octave');
       b.setAttribute('aria-label',`String ${s+1}, fret ${f}, ${pitchName(midi)}${state.selectedNotes.has(n)?', selected':''}${state.referenceTone===n?', reference tone':''}`);
       b.title=`String ${s+1} · ${f===0?'Open':'Fret '+f} · ${pitchName(midi)}`;
       if(state.selectedNotes.has(n))b.append(createNoteMarker(n, matches));
@@ -843,7 +829,7 @@ function renderFretboard(matches) {
 function renderInstrumentControls() {
   $('tuning').value=state.tuning;
   const tuning=TUNINGS.find(t=>t.id===state.tuning);
-  $('tuning-caption').textContent=tuning.instrument&&tuning.instrument!=='Guitar'?tuning.instrument+' · '+tuning.name:tuning.name;
+  $('tuning-caption').textContent=tuning.instrument+' · '+tuning.name;
 }
 function renderReferenceSelector() {
   for(const b of $('reference').children){const n=Number(b.dataset.note);b.replaceChildren();b.title='Set '+noteName(n)+' as reference tone';b.setAttribute('aria-label','Reference tone: '+noteName(n));setPressed(b,state.referenceTone===n);}
