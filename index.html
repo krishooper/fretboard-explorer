@@ -230,22 +230,7 @@
 
   .hint { color: var(--base500); font-size: 12px; margin-top: 10px; }
 
-  /* Rotate prompt for portrait phones */
-  #rotate {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: var(--bg);
-    z-index: 10;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-  }
-  #rotate.hidden { display: none !important; }
-  #rotate p { font-size: 16px; color: var(--base900); margin-bottom: 16px; }
   @media (orientation: portrait) and (max-width: 600px) {
-    #rotate { display: flex; }
     :root { --cw: 38px; --nw: 46px; --lw: 96px; }
     .dot { width: 26px; height: 26px; font-size: 11px; }
     .label { font-size: 11px; }
@@ -422,6 +407,33 @@
   /* Shared compositional grid and compact working surface. */
   :root { --space: 4px; --label-axis: 132px; --axis-gap: calc(4 * var(--space)); --selector-gap: calc(2 * var(--space)); --selector-inset: calc(3 * var(--space)); --panel-inset: 16px; --radius: 4px; }
   .subtitle { margin-bottom: 20px; }
+  .portrait-help { display: none; }
+  @media (orientation: portrait) and (max-width: 600px) {
+    .subtitle { display: none; }
+    .portrait-help { display: block; }
+    .portrait-help summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      min-height: 44px;
+      color: var(--blue);
+      cursor: pointer;
+      list-style: none;
+    }
+    .portrait-help summary::-webkit-details-marker { display: none; }
+    .portrait-help summary::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .portrait-help[open] summary::after { transform: translateY(2px) rotate(225deg); }
+    .portrait-help summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .portrait-help p { color: var(--tx-2); margin: 0 0 16px; line-height: 1.5; }
+  }
   .exploration { grid-template-columns: var(--label-axis) minmax(0,1fr); gap: 0 var(--axis-gap); padding-block: var(--selector-inset) 0; margin-bottom: 16px; }
   .exploration .selector-heading { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; margin: 0; line-height: 16px; }
   .exploration .selector-heading button { font-size: 12px; line-height: 16px; }
@@ -472,12 +484,13 @@
 </style>
 </head>
 <body>
-<div id="rotate" role="dialog" aria-modal="true" aria-label="Screen orientation">
-  <div><p>Rotate your phone to landscape for a wider fretboard.</p><button id="dismiss">Continue in portrait</button></div>
-</div>
 <main id="main">
   <header class="page-header"><h1>Fretboard Explorer</h1><div class="share-area"><button id="share" type="button">Copy link</button><span id="feedback" role="status"></span></div></header>
   <p class="subtitle">Explore notes and intervals across tunings. Select notes to locate them, choose a reference tone to reveal relationships, and click any position or open-string label to hear its pitch.</p>
+  <details class="portrait-help">
+    <summary>How to use</summary>
+    <p>Tap notes to find them on the fretboard. To see intervals, tap a diamond to set the reference tone, then choose Intervals or Both. Tap a fret or an open-string label to hear its pitch.</p>
+  </details>
   <section class="controls exploration" aria-label="Musical exploration">
     <div class="selector-heading"><h2 id="note-label">Selected notes</h2><button id="clear" type="button" aria-label="Clear selected notes">None</button></div>
     <div class="tone-grid" id="notes" role="group" aria-labelledby="note-label"></div>
@@ -760,10 +773,7 @@ function init(){
   for(const b of $('display').children)b.addEventListener('click',()=>{updateState({displayMode:b.dataset.mode});});
   for(const b of $('spelling').children)b.addEventListener('click',()=>{updateState({spelling:b.dataset.spelling});});
   $('share').addEventListener('click',async()=>{saveHash();try{await navigator.clipboard.writeText(location.href);$('feedback').textContent=location.protocol==='file:'?'Local file link copied (works on this device).':'Link copied.';}catch(e){$('feedback').textContent='Copy the URL from your address bar to bookmark this setup.';}});
-  const portrait=matchMedia('(orientation: portrait) and (max-width: 600px)');let dismissed=false;
-  function rotation(){const show=portrait.matches&&!dismissed;$('main').inert=show;if(show)$('dismiss').focus();}
-  $('dismiss').addEventListener('click',()=>{dismissed=true;$('rotate').classList.add('hidden');rotation();$('notes').firstElementChild.focus();});portrait.addEventListener('change',rotation);
-  window.addEventListener('hashchange',restoreHash);restoreHash();rotation();
+  window.addEventListener('hashchange',restoreHash);restoreHash();
 }
 init();
 </script>

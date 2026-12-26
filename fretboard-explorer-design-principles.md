@@ -56,7 +56,7 @@ Initial state: C6, C–E–G selected, C reference, note names, dual spelling, 1
 
 **Explore → Observe → Configure.**
 
-- Header: strong page title, concise introduction, quiet Copy link action at upper right.
+- Header: strong page title, concise introduction, quiet Copy link action at upper right. On portrait phones, put the introduction under a collapsed How to use control so the fretboard is immediately accessible.
 - Exploration surface: Selected notes and Reference tone form one coordinated two-row chromatic selector. Twelve aligned pitch columns share labels; the reference row uses diamonds instead of repeating note names. Left label column includes subordinate None actions. Preserve both selectors' independence.
 - Recognition: Possible chords follows both rows, aligned to the content axis. A fine rule and larger clickable chord names provide emphasis without another container. Reserve space for an empty result; allow wrapping for multiple matches.
 - Fretboard: the primary contained surface. Integrate tuning and fret-count controls in its header; string count is descriptive and dynamic. Keep metadata outside horizontal scrolling.
@@ -77,7 +77,7 @@ Use a shared label axis and musical content axis where practical, without sugges
 | Container and ordinary control radius | 4px |
 | Rules | 2px primary introduction rule; fine chord-result rule; light internal board rule |
 
-Compactness is not density. Give related controls enough room to distinguish their actions without breaking visual association. On narrow screens, move labels above the rows together; keep pitch columns aligned. Allow board scrolling rather than shrinking markers below legibility; pin string labels. Retain the dismissible portrait rotation prompt. Adapt fret widths within sensible bounds (v30: 44–72px), rather than stretch indefinitely.
+Compactness is not density. Give related controls enough room to distinguish their actions without breaking visual association. On narrow screens, move labels above the rows together; keep pitch columns aligned. Allow board scrolling rather than shrinking markers below legibility; pin string labels. Adapt fret widths within sensible bounds (v30: 44–72px), rather than stretch indefinitely.
 
 ## 5. Visual language
 
