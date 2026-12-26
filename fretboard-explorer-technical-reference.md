@@ -13,7 +13,7 @@ Typography: `body` sets the font stack to `-apple-system, BlinkMacSystemFont, In
 - State and persistence: `defaults`, `normaliseState`, `updateState`, `serialiseState`, `parseHash`, `saveHash`, `restoreHash`. State contains tuning ID, selected pitch-class Set, optional reference, display mode, spelling, fret count. Normalisation enforces valid settings and note-only display without reference. URL keys retain v30 compatibility: t, n, r, d, s, f.
 - Audio: `playMidi`, `AUDIO_PARTIALS`, shared frequency helper. The six harmonic amplitudes and decay values are unchanged; tuning references retain 2.5× decay. Browser AudioContext is created on interaction.
 - Rendering: `render` coordinates instrument controls, note selector, reference selector, chord recognition, display controls and fretboard. `renderFretboard` preserves the scroll position and attempts to restore focused position. Full rebuild is retained for simplicity.
-- Interaction and startup: `init` builds native tuning groups, binds events and restores URL state. Portrait screens up to 600px wide use a native `details` disclosure for help. The DOM-facing adapters read state; core music helpers accept explicit parameters.
+- Interaction and startup: `init` builds native tuning groups, binds events and restores URL state. Portrait screens up to 600px wide and compact landscape screens share a native `details` disclosure in the page header. The DOM-facing adapters read state; core music helpers accept explicit parameters.
 - Landscape layout: `initLandscapeLayout` moves the existing chord result and note selectors into the instrument panel on landscape screens up to 500px tall. The Notes disclosure starts closed. Orientation changes preserve the musical selection and the shared URL.
 
 ## Testing

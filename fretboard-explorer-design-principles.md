@@ -56,11 +56,11 @@ Initial state: C6, C–E–G selected, C reference, note names, dual spelling, 1
 
 **Explore → Observe → Configure.**
 
-- Header: strong page title, concise introduction, quiet Copy link action at upper right. On portrait phones, put the introduction under a collapsed How to use control so the fretboard is immediately accessible.
+- Header: keep the page title at the top and Copy link at upper right. On phones, keep How to use near the title in both orientations. Expand the instructions in place.
 - Exploration surface: Selected notes and Reference tone form one coordinated two-row chromatic selector. Twelve aligned pitch columns share labels; the reference row uses diamonds instead of repeating note names. Left label column includes subordinate None actions. Preserve both selectors' independence.
 - Recognition: Possible chords follows both rows, aligned to the content axis. A fine rule and larger clickable chord names provide emphasis without another container. Reserve space for an empty result; allow wrapping for multiple matches.
 - Fretboard: the primary contained surface. Integrate tuning and fret-count controls in its header; string count is descriptive and dynamic. Keep metadata outside horizontal scrolling.
-- On landscape phones, lead with a single bar for tuning, fret count, possible chords and Notes. Fit six strings and 12 frets on first view. Notes reveals the two aligned selector rows in place. Keep the 22-fret view scrollable.
+- On landscape phones, place one slim bar for tuning, fret count, possible chords and Notes directly under the page header. Fit six strings and 12 frets on first view. Notes reveals the two aligned selector rows in place. Keep the 22-fret view scrollable.
 - Display: subordinate controls beneath the fretboard, with consistent peer treatment for Display and Spelling.
 
 Use a shared label axis and musical content axis where practical, without suggesting that chromatic selector columns correspond to physical fret positions. The grid should be felt rather than seen. Do not add boxes merely to establish relationships already expressed by alignment.

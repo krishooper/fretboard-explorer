@@ -413,11 +413,11 @@
   /* Shared compositional grid and compact working surface. */
   :root { --space: 4px; --label-axis: 132px; --axis-gap: calc(4 * var(--space)); --selector-gap: calc(2 * var(--space)); --selector-inset: calc(3 * var(--space)); --panel-inset: 16px; --radius: 4px; }
   .subtitle { margin-bottom: 20px; }
-  .portrait-help { display: none; }
-  @media (orientation: portrait) and (max-width: 600px) {
+  .phone-help { display: none; }
+  @media (orientation: portrait) and (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
     .subtitle { display: none; }
-    .portrait-help { display: block; }
-    .portrait-help summary {
+    .phone-help { display: block; }
+    .phone-help summary {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -428,8 +428,8 @@
       cursor: pointer;
       list-style: none;
     }
-    .portrait-help summary::-webkit-details-marker { display: none; }
-    .portrait-help summary::after {
+    .phone-help summary::-webkit-details-marker { display: none; }
+    .phone-help summary::after {
       content: "";
       width: 7px;
       height: 7px;
@@ -437,9 +437,14 @@
       border-bottom: 1.5px solid currentColor;
       transform: translateY(-2px) rotate(45deg);
     }
-    .portrait-help[open] summary::after { transform: translateY(2px) rotate(225deg); }
-    .portrait-help summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-    .portrait-help p { color: var(--tx-2); margin: 0 0 16px; line-height: 1.5; }
+    .phone-help[open] summary::after { transform: translateY(2px) rotate(225deg); }
+    .phone-help summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .phone-help p { color: var(--tx-2); margin: 0 0 16px; line-height: 1.5; }
+  }
+  @media (orientation: portrait) and (max-width: 600px) {
+    .page-header { display: grid; grid-template-columns: 1fr auto; row-gap: 0; }
+    .share-area { grid-column: 2; grid-row: 1; }
+    .phone-help { grid-column: 1 / -1; }
   }
   .exploration { grid-template-columns: var(--label-axis) minmax(0,1fr); gap: 0 var(--axis-gap); padding-block: var(--selector-inset) 0; margin-bottom: 16px; }
   .exploration .selector-heading { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; margin: 0; line-height: 16px; }
@@ -496,17 +501,25 @@
     --axis-gap: 12px;
     --nw: 48px;
     --ch: 36px;
-    /* Toolbar, fret numbers, markers and bottom spacing use 88px in total. */
-    --ch: clamp(30px, (100dvh - 88px - env(safe-area-inset-bottom, 0px)) / 6, 44px);
-    display: flex;
-    flex-direction: column;
+    /* Two 44px bars, 22px fret numbers, 18px markers and 4px bottom padding. */
+    --ch: clamp(30px, (100dvh - 132px - env(safe-area-inset-bottom, 0px)) / 6, 48px);
     padding: 0 12px max(12px, env(safe-area-inset-bottom));
     padding-left: max(12px, env(safe-area-inset-left));
     padding-right: max(12px, env(safe-area-inset-right));
   }
-  .compact .subtitle, .compact #board-detail, .compact .meta-separator { display: none; }
-  .compact .page-header { order: 1; align-items: center; margin-top: 16px; }
-  .compact h1 { font-size: 16px; }
+  .compact .page-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 20px;
+    border-bottom: 2px solid var(--tx);
+  }
+  .compact h1 { font-size: 22px; line-height: 42px; width: fit-content; z-index: 1; }
+  /* The disclosure shares the title row so its instructions can expand beneath it. */
+  .compact h1, .compact .phone-help { grid-area: 1 / 1; }
+  .compact .phone-help summary { margin-left: auto; min-height: 42px; padding-bottom: 0; }
+  .compact #share { min-height: 42px; }
+  .compact #board-detail, .compact .meta-separator { display: none; }
   .compact .board-panel { padding: 0; border: 0; background: var(--bg-2); }
   .compact .board-title {
     display: grid;
@@ -569,7 +582,20 @@
   .compact .marker-row, .compact .marker-row > * { height: 18px; }
   .compact .board .string-note { height: var(--ch); padding-block: 0; }
   .compact .dot { width: min(34px, var(--ch) - 4px); height: min(34px, var(--ch) - 4px); }
-  .compact .dot.reference { width: min(28px, var(--ch) * .68); height: min(28px, var(--ch) * .68); }
+  .compact .dot.reference { width: min(28px, var(--ch) * .68, var(--cw) * .66); height: min(28px, var(--ch) * .68, var(--cw) * .66); }
+  .compact .string .fret { overflow: clip; }
+  @media (max-height: 339px) {
+    .compact .header > * { height: 18px; }
+    .compact .marker-row, .compact .marker-row > * { height: 12px; }
+    .compact .board-wrap { padding-bottom: 0; }
+    .compact { --ch: clamp(28px, (100dvh - 118px - env(safe-area-inset-bottom, 0px)) / 6, 37px); }
+    .compact .dot-inner { gap: 0; font-size: 10px; }
+    .compact .dot.dual .dot-inner, .compact .dot small { font-size: 9px; }
+  }
+  @media (max-width: 660px) {
+    .compact .board { --lw: 60px; --nw: 46px; }
+    .compact .board .label { padding-right: 0; font-size: 12px; }
+  }
   @media (max-width: 740px) {
     .compact .chord-result-label { display: none; }
     .compact .board-title { gap: 6px; }
@@ -581,12 +607,15 @@
 </head>
 <body>
 <main id="main">
-  <header class="page-header"><h1>Fretboard Explorer</h1><div class="share-area"><button id="share" type="button">Copy link</button><span id="feedback" role="status"></span></div></header>
+  <header class="page-header">
+    <h1>Fretboard Explorer</h1>
+    <details class="phone-help">
+      <summary>How to use</summary>
+      <p>Tap notes to find them on the fretboard. To see intervals, tap a diamond to set the reference tone, then choose Intervals or Both. Tap a fret or an open-string label to hear its pitch.</p>
+    </details>
+    <div class="share-area"><button id="share" type="button">Copy link</button><span id="feedback" role="status"></span></div>
+  </header>
   <p class="subtitle">Explore notes and intervals across tunings. Select notes to locate them, choose a reference tone to reveal relationships, and click any position or open-string label to hear its pitch.</p>
-  <details class="portrait-help">
-    <summary>How to use</summary>
-    <p>Tap notes to find them on the fretboard. To see intervals, tap a diamond to set the reference tone, then choose Intervals or Both. Tap a fret or an open-string label to hear its pitch.</p>
-  </details>
   <section id="exploration" class="controls exploration" aria-label="Musical exploration">
     <div class="selector-heading"><h2 id="note-label">Selected notes</h2><button id="clear" type="button" aria-label="Clear selected notes">None</button></div>
     <div class="tone-grid" id="notes" role="group" aria-labelledby="note-label"></div>
