@@ -14,6 +14,7 @@ Typography: `body` sets the font stack to `-apple-system, BlinkMacSystemFont, In
 - Audio: `playMidi`, `AUDIO_PARTIALS`, shared frequency helper. The six harmonic amplitudes and decay values are unchanged; tuning references retain 2.5× decay. Browser AudioContext is created on interaction.
 - Rendering: `render` coordinates instrument controls, note selector, reference selector, chord recognition, display controls and fretboard. `renderFretboard` preserves the scroll position and attempts to restore focused position. Full rebuild is retained for simplicity.
 - Interaction and startup: `init` builds native tuning groups, binds events and restores URL state. Portrait screens up to 600px wide use a native `details` disclosure for help. The DOM-facing adapters read state; core music helpers accept explicit parameters.
+- Landscape layout: `initLandscapeLayout` moves the existing chord result and note selectors into the instrument panel on landscape screens up to 500px tall. The Notes disclosure starts closed. Orientation changes preserve the musical selection and the shared URL.
 
 ## Testing
 

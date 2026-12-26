@@ -381,7 +381,7 @@
   #frets { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; min-height: 36px; }
   .meta-separator { font-size: 11px; color: var(--tx-3); }
   .board-wrap { container-type: inline-size; }
-  .board { --cw: clamp(44px, calc((100cqw - var(--lw) - var(--nw)) / var(--fret-count, 12)), 72px); display: block; width: max-content; }
+  .board { --cw: clamp(var(--min-cw, 44px), calc((100cqw - var(--lw) - var(--nw)) / var(--fret-count, 12)), 72px); display: block; width: max-content; }
   .board .string-note { padding: 5px 4px; border: 0; background: transparent; font-size: inherit; line-height: 1.3; white-space: nowrap; }
   .board .string-note:hover { background: var(--blue-light); color: var(--blue); }
   .board .string-note:active { background: var(--selection-border); }
@@ -488,6 +488,95 @@
     .exploration .tone-grid { gap: 2px; }
     .settings .setting-group { grid-template-columns: 76px minmax(0,1fr); gap: 12px 8px; }
   }
+
+  /* Short landscape screens: keep the instrument and its controls together. */
+  #notes-toggle, .exploration[hidden] { display: none; }
+  .compact {
+    --label-axis: 116px;
+    --axis-gap: 12px;
+    --nw: 48px;
+    --ch: 36px;
+    /* Toolbar, fret numbers, markers and bottom spacing use 88px in total. */
+    --ch: clamp(30px, (100dvh - 88px - env(safe-area-inset-bottom, 0px)) / 6, 44px);
+    display: flex;
+    flex-direction: column;
+    padding: 0 12px max(12px, env(safe-area-inset-bottom));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  .compact .subtitle, .compact #board-detail, .compact .meta-separator { display: none; }
+  .compact .page-header { order: 1; align-items: center; margin-top: 16px; }
+  .compact h1 { font-size: 16px; }
+  .compact .board-panel { padding: 0; border: 0; background: var(--bg-2); }
+  .compact .board-title {
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 0;
+    border-bottom-color: var(--ui-3);
+  }
+  .compact #tuning-caption { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .compact #tuning, .compact #frets { font-size: 16px; }
+  .compact #frets { text-transform: none; letter-spacing: normal; }
+  .compact .board-meta { margin: 0; }
+  .compact .tuning-heading, .compact #frets, .compact #notes-toggle { min-height: 43px; }
+  .compact .chord-result {
+    grid-column: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    gap: 10px;
+  }
+  .compact .chord-result-label { white-space: nowrap; color: var(--tx-2); font-weight: 500; }
+  .compact .recognition { white-space: nowrap; overflow-x: auto; font-size: 17px; margin: 0; }
+  .compact .recognition:empty::before { content: "—"; }
+  .compact .recognition .chord-link { min-height: 40px; padding-inline: 4px; }
+  .compact .chord-link:focus-visible { outline-offset: -2px; }
+  .compact #notes-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: 0;
+    color: var(--blue);
+    font-weight: 600;
+  }
+  .compact #notes-toggle::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid;
+    border-bottom: 1.5px solid;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .compact #notes-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+  .compact .exploration {
+    grid-template-columns: var(--label-axis) minmax(0, 1fr);
+    gap: 0 var(--axis-gap);
+    border: 0;
+    border-bottom: 1px solid var(--ui-3);
+    padding: 8px 0;
+    margin: 0;
+  }
+  .compact .board-wrap { padding-bottom: 4px; }
+  .compact .board { --lw: 76px; }
+  .compact .header > * { height: 22px; }
+  .compact .header .cell { padding-bottom: 0; }
+  .compact .marker-row, .compact .marker-row > * { height: 18px; }
+  .compact .board .string-note { height: var(--ch); padding-block: 0; }
+  .compact .dot { width: min(34px, var(--ch) - 4px); height: min(34px, var(--ch) - 4px); }
+  .compact .dot.reference { width: min(28px, var(--ch) * .68); height: min(28px, var(--ch) * .68); }
+  @media (max-width: 740px) {
+    .compact .chord-result-label { display: none; }
+    .compact .board-title { gap: 6px; }
+    .compact .board { --min-cw: 36px; }
+    .compact .exploration .selector-heading { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+    .compact .exploration #reference { margin-top: var(--selector-gap); }
+  }
 </style>
 </head>
 <body>
@@ -498,14 +587,21 @@
     <summary>How to use</summary>
     <p>Tap notes to find them on the fretboard. To see intervals, tap a diamond to set the reference tone, then choose Intervals or Both. Tap a fret or an open-string label to hear its pitch.</p>
   </details>
-  <section class="controls exploration" aria-label="Musical exploration">
+  <section id="exploration" class="controls exploration" aria-label="Musical exploration">
     <div class="selector-heading"><h2 id="note-label">Selected notes</h2><button id="clear" type="button" aria-label="Clear selected notes">None</button></div>
     <div class="tone-grid" id="notes" role="group" aria-labelledby="note-label"></div>
     <div class="selector-heading reference-heading"><span id="reference-label">Reference tone</span><button id="reference-none" type="button" aria-label="Clear reference tone">None</button></div>
     <div class="tone-grid" id="reference" role="group" aria-labelledby="reference-label"></div>
     <div class="chord-result"><span class="chord-result-label" id="chord-result-label">Possible chords</span><p class="recognition" id="recognition" aria-live="polite" aria-labelledby="chord-result-label"></p></div>
   </section>
-  <section class="board-panel" aria-label="Instrument fretboard"><div class="board-title"><div class="tuning-heading"><span id="tuning-caption" aria-hidden="true"></span><select id="tuning" aria-label="Instrument tuning"></select><span class="chevron" aria-hidden="true"></span></div><div class="board-meta"><span id="board-detail">6 strings</span><span class="meta-separator" aria-hidden="true">/</span><div class="fret-heading"><select id="frets" aria-label="Visible fret count"><option value="12">12 frets</option><option value="22">22 frets</option></select><span class="chevron" aria-hidden="true"></span></div></div></div><div class="board-wrap" aria-label="Fretboard positions"><div id="board" class="board"></div></div></section>
+  <section class="board-panel" aria-label="Instrument fretboard">
+    <div class="board-title">
+      <div class="tuning-heading"><span id="tuning-caption" aria-hidden="true"></span><select id="tuning" aria-label="Instrument tuning"></select><span class="chevron" aria-hidden="true"></span></div>
+      <div class="board-meta"><span id="board-detail">6 strings</span><span class="meta-separator" aria-hidden="true">/</span><div class="fret-heading"><select id="frets" aria-label="Visible fret count"><option value="12">12 frets</option><option value="22">22 frets</option></select><span class="chevron" aria-hidden="true"></span></div></div>
+      <button type="button" id="notes-toggle" aria-controls="exploration" aria-expanded="false">Notes</button>
+    </div>
+    <div class="board-wrap" aria-label="Fretboard positions"><div id="board" class="board"></div></div>
+  </section>
   <section class="controls settings" aria-label="Display settings">
     <div class="setting-group" role="group" aria-labelledby="presentation-heading"><h2 class="setting-heading" id="presentation-heading">Display</h2>
     <div class="group"><div class="seg" id="display" role="group" aria-labelledby="presentation-heading"><button data-mode="notes">Notes</button><button data-mode="intervals">Intervals</button><button data-mode="both">Both</button></div></div>
@@ -766,7 +862,39 @@ function render() {
 }
 
 // Interactions and startup.
+function initLandscapeLayout() {
+  const landscape = matchMedia('(orientation: landscape) and (max-height: 500px)');
+  const panel = document.querySelector('.board-panel');
+  const title = panel.querySelector('.board-title');
+  const selectors = $('exploration');
+  const chords = selectors.querySelector('.chord-result');
+  const toggle = $('notes-toggle');
+
+  function showNotes(expanded) {
+    selectors.hidden = !expanded;
+    toggle.setAttribute('aria-expanded', String(expanded));
+  }
+
+  function arrange() {
+    $('main').classList.toggle('compact', landscape.matches);
+    if (landscape.matches) {
+      toggle.before(chords);
+      title.after(selectors);
+      window.scrollTo(0, 0);
+    } else {
+      panel.before(selectors);
+      selectors.append(chords);
+    }
+    showNotes(!landscape.matches);
+  }
+
+  toggle.addEventListener('click', () => showNotes(selectors.hidden));
+  landscape.addEventListener('change', arrange);
+  arrange();
+}
+
 function init(){
+  initLandscapeLayout();
   for(const instrument of ['Guitar','Ukulele','Bass']) {
     const group=document.createElement('optgroup'); group.label=instrument;
     for(const t of TUNINGS.filter(t=>t.instrument===instrument)) {
