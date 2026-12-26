@@ -90,12 +90,12 @@ Use a confident, tightly tracked title, restrained body copy and 13px semibold s
 
 ### Colour
 
-Use neutral grey surfaces with accents from [Flexoki](https://stephango.com/flexoki). The current light palette is:
+Use warm, paper-like neutral surfaces and restrained blue accents from [Flexoki](https://stephango.com/flexoki). The current light palette is:
 
 | Role | Value |
 | --- | --- |
-| Page / paper (`bg`) | `#ECECEC` |
-| Instrument surface (`bg-2`) | `#E2E2E2` |
+| Page / paper (`bg`) | `#FFFCF0` |
+| Instrument surface (`bg-2`) | `#F2F0E5` |
 | Interface (`ui`, `ui-2`, `ui-3`) | `#E6E4D9`, `#DAD8CE`, `#CECDC3` |
 | Primary / muted / faint text | `#100F0F`, `#6F6E69`, `#B7B5AC` |
 | Selected fretboard notes | `#205EA6` |
