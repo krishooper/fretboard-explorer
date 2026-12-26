@@ -386,12 +386,12 @@
   .board .string-note:hover { background: var(--blue-light); color: var(--blue); }
   .board .string-note:active { background: var(--selection-border); }
   .board .string-note:focus-visible { outline-offset: 0; }
-  .open-pitch { display: none; }
+  .portrait-note { display: none; }
   @media (orientation: portrait) and (max-width: 600px) {
     .board .label { padding-right: 0; }
     .board .string-number, .board .open-note { display: none; }
     .board .string-note { width: 100%; height: var(--ch); padding: 0; }
-    .board .open-pitch { display: block; white-space: pre-line; }
+    .board .portrait-note { display: block; white-space: pre-line; }
   }
   .board .string button.fret.octave { border-right-color: var(--base500); }
   .header .octave { font-weight: 700; color: var(--tx); }
@@ -693,7 +693,8 @@ function renderFretboard(matches) {
     const openLabel=el('button','string-note');
     openLabel.type='button';
     const pitch=pitchName(open);
-    openLabel.append(el('span','open-note',noteName(pitchClass(open))),el('span','open-pitch',pitch.replace('/', '\n')));
+    const note=noteName(pitchClass(open));
+    openLabel.append(el('span','open-note',note),el('span','portrait-note',note.replace('/', '\n')));
     openLabel.dataset.position=`open-${s}`;
     const hz=midiToFrequency(open);
     openLabel.title=`Play ${pitch} · ${hz.toFixed(2)} Hz`;
