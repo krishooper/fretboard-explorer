@@ -46,20 +46,21 @@ Recognise common triads, suspended, sixth, seventh, added-note and ninth chords 
 
 Use **R** in interval labels only when the reference is a root of an exactly recognised chord; otherwise use **1**. Without a reference, disable interval-dependent display modes and return to note names. Use simple pitch-class interval labels rather than claim exhaustive theory-aware spelling.
 
-Provide sharps, flats and both spellings. Dual labels are peers. Keep pitch classes separate from sounding MIDI pitches and octave information. Open-string labels omit octaves visually but playback and accessible descriptions retain the actual pitch.
+Provide sharps, flats and both spellings. Dual labels are peers. Keep pitch classes separate from sounding MIDI pitches and octave information. Show the open note name without its octave. On portrait phones, pin the name in a 48px column and stack dual spellings. Elsewhere, show the string number alongside the name. Keep the octave in the tuning tooltip and accessible label, and include the string number in the accessible label.
 
 None clears only its corresponding selection. Disable the action when already empty. Changing tuning preserves musical selections and display preferences.
 
-Initial state: C6, C–E–G selected, C reference, note names, dual spelling, 12 frets.
+Initial state: C6, C–E–G selected, C reference, note names, dual spelling, 22 frets.
 
 ## 4. Composition and grid
 
 **Explore → Observe → Configure.**
 
-- Header: strong page title, concise introduction, quiet Copy link action at upper right.
+- Header: keep the page title at the top and Copy link at upper right. On phones, keep How to use near the title in both orientations. Expand the instructions in place.
 - Exploration surface: Selected notes and Reference tone form one coordinated two-row chromatic selector. Twelve aligned pitch columns share labels; the reference row uses diamonds instead of repeating note names. Left label column includes subordinate None actions. Preserve both selectors' independence.
 - Recognition: Possible chords follows both rows, aligned to the content axis. A fine rule and larger clickable chord names provide emphasis without another container. Reserve space for an empty result; allow wrapping for multiple matches.
-- Fretboard: the primary contained surface. Integrate tuning and fret-count controls in its header; string count is descriptive and dynamic. Keep metadata outside horizontal scrolling.
+- Fretboard: the primary contained surface. Put tuning and the current string count in its header. Keep metadata outside horizontal scrolling.
+- On landscape phones, place one slim bar for tuning, Possible chords and Notes directly under the page header. Fit six strings and 12 frets on first view. Notes reveals the two aligned selector rows in place. Show part of fret 13 as a cue to scroll through fret 22. Keep the Possible chords label visible even when there are no matches.
 - Display: subordinate controls beneath the fretboard, with consistent peer treatment for Display and Spelling.
 
 Use a shared label axis and musical content axis where practical, without suggesting that chromatic selector columns correspond to physical fret positions. The grid should be felt rather than seen. Do not add boxes merely to establish relationships already expressed by alignment.
@@ -77,7 +78,7 @@ Use a shared label axis and musical content axis where practical, without sugges
 | Container and ordinary control radius | 4px |
 | Rules | 2px primary introduction rule; fine chord-result rule; light internal board rule |
 
-Compactness is not density. Give related controls enough room to distinguish their actions without breaking visual association. On narrow screens, move labels above the rows together; keep pitch columns aligned. Allow board scrolling rather than shrinking markers below legibility; pin string labels. Retain the dismissible portrait rotation prompt. Adapt fret widths within sensible bounds (v30: 44–72px), rather than stretch indefinitely.
+Compactness is not density. Give related controls enough room to distinguish their actions without breaking visual association. On narrow screens, move labels above the rows together; keep pitch columns aligned. Allow board scrolling rather than shrinking markers below legibility; pin string labels. Adapt fret widths within sensible bounds (v30: 44–72px), rather than stretch indefinitely.
 
 ## 5. Visual language
 
@@ -85,16 +86,16 @@ Compactness is not density. Give related controls enough room to distinguish the
 
 Use locally installed fonts in this order: `-apple-system, BlinkMacSystemFont, Inter, "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif`. Keep the app lightweight by avoiding embedded or downloaded fonts.
 
-Use a confident, tightly tracked title, restrained body copy and 13px semibold sentence-case control labels in primary text colour with normal tracking. Equivalent labels share size, weight, colour and tracking. Typical weights: 400, 500 and 600. Reserve small uppercase, letterspaced typography for instrument metadata. The actionable fret-count selector is darker than the descriptive string count. Use tabular numerals throughout the fretboard and metadata. String numbers are muted and regular; open-note spellings are darker and heavier. Do not hide essential information in faint text.
+Use a confident, tightly tracked title, restrained body copy and 13px semibold sentence-case control labels in primary text colour with normal tracking. Equivalent labels share size, weight, colour and tracking. Typical weights: 400, 500 and 600. Reserve small uppercase, letterspaced typography for instrument metadata. Use tabular numerals throughout the fretboard and metadata. String numbers are muted and regular; open-note spellings are darker and heavier. Do not hide essential information in faint text.
 
 ### Colour
 
-Use [Flexoki](https://stephango.com/flexoki) as a semantic colour system, not simply a swatch collection. The current light palette is:
+Use neutral grey surfaces with accents from [Flexoki](https://stephango.com/flexoki). The current light palette is:
 
 | Role | Value |
 | --- | --- |
-| Page / paper (`bg`) | `#FFFCF0` |
-| Instrument surface (`bg-2`) | `#F2F0E5` |
+| Page / paper (`bg`) | `#ECECEC` |
+| Instrument surface (`bg-2`) | `#E2E2E2` |
 | Interface (`ui`, `ui-2`, `ui-3`) | `#E6E4D9`, `#DAD8CE`, `#CECDC3` |
 | Primary / muted / faint text | `#100F0F`, `#6F6E69`, `#B7B5AC` |
 | Selected fretboard notes | `#205EA6` |
@@ -117,17 +118,17 @@ Use restrained, consistent visual signals. Default controls retain a neutral bor
 
 ## 6. Instrument and playback behaviour
 
-The renderer derives string count from the tuning definition. Guitar includes lap steel and resonator tunings without redundant categories; Ukulele and Bass form their own option groups. Define tunings in readable scientific pitch notation, then derive actual open-string MIDI values, including reentrant ukulele and bass octaves. Use per-tuning string thickness where appropriate; do not assume monotonically increasing pitch or gauge. Fret count is a view choice (12 or 22), not a claim about the physical instrument.
+The renderer derives string count from the tuning definition. Guitar includes lap steel and resonator tunings without redundant categories; Ukulele and Bass form their own option groups. Define tunings in readable scientific pitch notation, then derive actual open-string MIDI values, including reentrant ukulele and bass octaves. Use per-tuning string thickness where appropriate; do not assume monotonically increasing pitch or gauge. Show 22 frets for every tuning, with the open strings at the left and the string labels pinned during scrolling.
 
 Open-string names and fretboard positions audition accurate pitches regardless of selection. Open-string tuning references have a longer decay. Audio uses lightweight additive synthesis, with no samples or external services. Do not add strumming or a voicing engine merely to improve audio fidelity.
 
 ## 7. Implementation and maintenance
 
-Keep one standalone HTML file with vanilla JavaScript and CSS. State is the single source of truth (tuning, selected notes, reference tone, display mode, spelling, fret count). Derive recognition, labels, string count and fretboard positions rather than store duplicated state. Preserve bookmarkable URL state and validate input. Use native controls where practical, and keep keyboard access and focus intact across rendering.
+Keep one standalone HTML file with vanilla JavaScript and CSS. State is the single source of truth (tuning, selected notes, reference tone, display mode and spelling). Derive recognition, labels, string count and fretboard positions rather than store duplicated state. Preserve bookmarkable URL state and validate input. Use native controls where practical, and keep keyboard access and focus intact across rendering.
 
 Maintain semantic colour and spacing variables, including a common label width, column gap, selector gap and panel inset. Derive the board alignment from these relationships. Consolidate accumulated CSS overrides once composition is stable; do not bundle a large refactor with a visual experiment unless necessary. Keep the app in `index.html` and use Git history to compare revisions.
 
-Test musical pitch and interval correctness, exact chord recognition and ambiguous matches; test selection independence, state restoration, four- and six-string layouts, reentrant tuning, 12/22-fret views, clipping at the nut, keyboard focus and mobile overflow. Inspect actual browser rendering, especially Safari on macOS/iOS. Source inspection or syntax validation alone is not a visual or audio test.
+Test musical pitch and interval correctness, exact chord recognition and ambiguous matches; test selection independence, state restoration, four- and six-string layouts, reentrant tuning, scrolling to fret 22, clipping at the nut, keyboard focus and mobile overflow. Inspect actual browser rendering, especially Safari on macOS/iOS. Source inspection or syntax validation alone is not a visual or audio test.
 
 ## 8. Current decisions and open work
 

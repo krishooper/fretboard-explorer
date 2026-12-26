@@ -25,7 +25,11 @@ assert.equal(current('parseHash("#t=invalid&r=18&f=17").tuning'),'c6');
 assert.deepEqual(current('[...parseHash("#n=0,11,14,foo,0").selectedNotes]'),[0,11]);
 assert.deepEqual(current('[...parseHash("#n=").selectedNotes]'),[]);
 assert.equal(current('serialiseState(parseHash(serialiseState(defaults())))'),current('serialiseState(defaults())'));
-assert.equal(current('serialiseState(parseHash("#t=uke-high-g&n=1,11&r=none&d=both&s=flat&f=22"))'),'t=uke-high-g&n=1%2C11&r=none&d=notes&s=flat&f=22');
+assert.equal(current('FRET_COUNT'),22);
+for(const count of [12,22]) {
+  const legacy = '#t=uke-high-g&n=1,11&r=none&d=both&s=flat&f='+count;
+  assert.equal(current(`serialiseState(parseHash("${legacy}"))`),'t=uke-high-g&n=1%2C11&r=none&d=notes&s=flat');
+}
 assert.deepEqual(current('TUNINGS.find(t=>t.id==="uke-high-g").strings'),[69,64,60,67]);
 assert.deepEqual(current('TUNINGS.find(t=>t.id==="bass-std").strings'),[43,38,33,28]);
 console.log('Musical logic and state tests passed.');
