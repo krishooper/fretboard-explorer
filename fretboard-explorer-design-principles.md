@@ -46,7 +46,7 @@ Recognise common triads, suspended, sixth, seventh, added-note and ninth chords 
 
 Use **R** in interval labels only when the reference is a root of an exactly recognised chord; otherwise use **1**. Without a reference, disable interval-dependent display modes and return to note names. Use simple pitch-class interval labels rather than claim exhaustive theory-aware spelling.
 
-Provide sharps, flats and both spellings. Dual labels are peers. Keep pitch classes separate from sounding MIDI pitches and octave information. Open-string labels omit octaves visually but playback and accessible descriptions retain the actual pitch.
+Provide sharps, flats and both spellings. Dual labels are peers. Keep pitch classes separate from sounding MIDI pitches and octave information. On portrait phones, pin the open pitch with its octave in a 48px column and stack dual spellings. Elsewhere, show the string number and note name. Playback and accessible descriptions always retain the actual pitch and accessible labels include the string number.
 
 None clears only its corresponding selection. Disable the action when already empty. Changing tuning preserves musical selections and display preferences.
 

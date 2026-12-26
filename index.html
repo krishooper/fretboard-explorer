@@ -231,9 +231,8 @@
   .hint { color: var(--base500); font-size: 12px; margin-top: 10px; }
 
   @media (orientation: portrait) and (max-width: 600px) {
-    :root { --cw: 38px; --nw: 46px; --lw: 96px; }
+    :root { --nw: 46px; --lw: 48px; }
     .dot { width: 26px; height: 26px; font-size: 11px; }
-    .label { font-size: 11px; }
   }
 
 
@@ -387,6 +386,13 @@
   .board .string-note:hover { background: var(--blue-light); color: var(--blue); }
   .board .string-note:active { background: var(--selection-border); }
   .board .string-note:focus-visible { outline-offset: 0; }
+  .open-pitch { display: none; }
+  @media (orientation: portrait) and (max-width: 600px) {
+    .board .label { padding-right: 0; }
+    .board .string-number, .board .open-note { display: none; }
+    .board .string-note { width: 100%; height: var(--ch); padding: 0; }
+    .board .open-pitch { display: block; white-space: pre-line; }
+  }
   .board .string button.fret.octave { border-right-color: var(--base500); }
   .header .octave { font-weight: 700; color: var(--tx); }
   .marker-row .octave .mk { background: var(--base900); }
@@ -684,13 +690,16 @@ function renderFretboard(matches) {
   tuning.strings.forEach((open,s)=>{
     const row=el('div','row string');
     const label=el('div','label');
-    const openLabel=el('button','string-note',noteName(pitchClass(open))); openLabel.type='button';
+    const openLabel=el('button','string-note');
+    openLabel.type='button';
+    const pitch=pitchName(open);
+    openLabel.append(el('span','open-note',noteName(pitchClass(open))),el('span','open-pitch',pitch.replace('/', '\n')));
     openLabel.dataset.position=`open-${s}`;
     const hz=midiToFrequency(open);
-    openLabel.title=`Play ${pitchName(open)} · ${hz.toFixed(2)} Hz`;
-    openLabel.setAttribute('aria-label',`Tune string ${s+1}: ${pitchName(open)}, ${hz.toFixed(2)} Hz`);
+    openLabel.title=`Play ${pitch} · ${hz.toFixed(2)} Hz`;
+    openLabel.setAttribute('aria-label',`Tune string ${s+1}: ${pitch}, ${hz.toFixed(2)} Hz`);
     openLabel.addEventListener('click',()=>playMidi(open,true));
-    label.append(el('span','',`${s+1} ·\u00a0`),openLabel);
+    label.append(el('span','string-number',`${s+1} ·\u00a0`),openLabel);
     row.append(label);
     for(let f=0;f<=state.fretCount;f++) {
       const midi=open+f,n=pitchClass(midi), b=el('button',f===0?'nut':'cell fret'); b.type='button';
