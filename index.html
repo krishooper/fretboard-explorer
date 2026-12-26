@@ -585,10 +585,10 @@
   .compact .dot.reference { width: min(28px, var(--ch) * .68, var(--cw) * .66); height: min(28px, var(--ch) * .68, var(--cw) * .66); }
   .compact .string .fret { overflow: clip; }
   @media (max-height: 339px) {
-    .compact .header > * { height: 18px; }
+    .compact .header > * { height: 16px; font-size: 11px; }
     .compact .marker-row, .compact .marker-row > * { height: 12px; }
     .compact .board-wrap { padding-bottom: 0; }
-    .compact { --ch: clamp(28px, (100dvh - 118px - env(safe-area-inset-bottom, 0px)) / 6, 37px); }
+    .compact { --ch: clamp(24px, (100dvh - 116px - env(safe-area-inset-bottom, 0px)) / 6, 37px); }
     .compact .dot-inner { gap: 0; font-size: 10px; }
     .compact .dot.dual .dot-inner, .compact .dot small { font-size: 9px; }
   }
