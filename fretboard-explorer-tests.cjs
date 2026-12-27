@@ -25,6 +25,16 @@ assert.equal(current('parseHash("#t=invalid&r=18&f=17").tuning'),'c6');
 assert.deepEqual(current('[...parseHash("#n=0,11,14,foo,0").selectedNotes]'),[0,11]);
 assert.deepEqual(current('[...parseHash("#n=").selectedNotes]'),[]);
 assert.equal(current('serialiseState(parseHash(serialiseState(defaults())))'),current('serialiseState(defaults())'));
+
+// The collapsed landscape summary uses the displayed spelling and pitch order.
+assert.equal(current('formatNotesSummary(defaults())'), 'C E G · Ref C');
+assert.equal(current('formatNotesSummary(parseHash("#n=&r=none"))'), 'No notes · Ref None');
+assert.equal(current('formatNotesSummary(parseHash("#n=7,1,0&r=3&s=flat"))'), 'C D♭ G · Ref E♭');
+assert.equal(current('formatNotesSummary(parseHash("#n=1,7&r=1&s=dual"))'), 'C♯/D♭ G · Ref C♯/D♭');
+// At 14 characters keep the names. At 15 switch to the count, even for the same number of notes.
+assert.equal(current('formatNotesSummary(parseHash("#n=0,1,2,4,5,7,9&s=sharp"))'), 'C C♯ D E F G A · Ref C');
+assert.equal(current('formatNotesSummary(parseHash("#n=0,1,2,3,4,5,7&s=sharp"))'), '7 notes · Ref C');
+
 assert.equal(current('FRET_COUNT'),22);
 for(const count of [12,22]) {
   const legacy = '#t=uke-high-g&n=1,11&r=none&d=both&s=flat&f='+count;

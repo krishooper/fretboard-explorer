@@ -48,7 +48,7 @@ Use **R** in interval labels only when the reference is a root of an exactly rec
 
 Provide sharps, flats and both spellings. Dual labels are peers. Keep pitch classes separate from sounding MIDI pitches and octave information. Show the open note name without its octave. On portrait phones, pin the name in a 48px column and stack dual spellings. Elsewhere, show the string number alongside the name. Keep the octave in the tuning tooltip and accessible label, and include the string number in the accessible label.
 
-None clears only its corresponding selection. Disable the action when already empty. Changing tuning preserves musical selections and display preferences.
+Clear removes all selected notes. None clears the reference tone. Disable each action when its selection is empty. Changing tuning preserves musical selections and display preferences.
 
 Initial state: C6, C–E–G selected, C reference, note names, dual spelling, 22 frets.
 
@@ -56,12 +56,12 @@ Initial state: C6, C–E–G selected, C reference, note names, dual spelling, 2
 
 **Explore → Observe → Configure.**
 
-- Header: keep the page title at the top and Copy link at upper right. On phones, keep How to use near the title in both orientations. Expand the instructions in place.
-- Exploration surface: Selected notes and Reference tone form one coordinated two-row chromatic selector. Twelve aligned pitch columns share labels; the reference row uses diamonds instead of repeating note names. Left label column includes subordinate None actions. Preserve both selectors' independence.
+- Header: keep the page title at the top and Copy link at upper right.
+- Exploration surface: Selected notes and Reference tone form one coordinated two-row chromatic selector. Twelve aligned pitch columns share labels; the reference row uses diamonds instead of repeating note names. Place Clear beside Selected notes and None beside Reference tone. Preserve both selectors' independence.
 - Recognition: Possible chords follows both rows, aligned to the content axis. A fine rule and larger clickable chord names provide emphasis without another container. Reserve space for an empty result; allow wrapping for multiple matches.
-- Fretboard: the primary contained surface. Show the instrument and tuning in the header. Keep the header outside horizontal scrolling.
-- On landscape phones, place one slim bar for tuning, Possible chords and Notes directly under the page header. Fit six strings and 12 frets on first view. Notes reveals the two aligned selector rows in place. Show part of fret 13 as a cue to scroll through fret 22. Keep the Possible chords label visible even when there are no matches.
-- Display: subordinate controls beneath the fretboard, with consistent peer treatment for Display and Spelling.
+- Fretboard: an open diagram on the page with no enclosing border. Show the instrument and tuning in the header. Keep the header outside horizontal scrolling.
+- On landscape phones, show the aligned Selected notes and Reference tone rows on entry. Put Hide controls beside the tuning and Possible chords. When collapsed, show Edit notes with the selection and reference tone, and fit six strings and 12 frets when space permits. Show part of fret 13 as a cue to scroll through fret 22. Keep the Possible chords label visible even when there are no matches.
+- Display: subordinate controls beneath the fretboard, with consistent peer treatment for Display and Spelling. Always show How to use beneath both controls, with a matching heading and two short tips in muted text.
 
 Use a shared label axis and musical content axis where practical, without suggesting that chromatic selector columns correspond to physical fret positions. The grid should be felt rather than seen. Do not add boxes merely to establish relationships already expressed by alignment.
 
@@ -90,31 +90,31 @@ Use a confident, tightly tracked title, restrained body copy and 13px semibold s
 
 ### Colour
 
-Use warm, paper-like neutral surfaces and restrained blue accents from [Flexoki](https://stephango.com/flexoki). The current light palette is:
+Use one white surface for the page and fretboard. Reserve amber for the reference tone. When scanning a dense selection, the same amber diamond should be easy to follow from the selector down to the strings.
 
 | Role | Value |
 | --- | --- |
-| Page / paper (`bg`) | `#FFFCF0` |
-| Instrument surface (`bg-2`) | `#F2F0E5` |
-| Interface (`ui`, `ui-2`, `ui-3`) | `#E6E4D9`, `#DAD8CE`, `#CECDC3` |
-| Primary / muted / faint text | `#100F0F`, `#6F6E69`, `#B7B5AC` |
-| Selected fretboard notes | `#205EA6` |
-| Reference marker | `#163B66` |
-| Selected notes and segmented controls | `#E6E4D9` |
-
-The fretboard has the strongest chromatic emphasis. Form selection is a quieter indication of state. Use colour as information, not ornament; test contrast rather than assuming palette membership ensures accessibility.
+| Page and fretboard | `#FFFFFF` |
+| Primary text, selected note buttons and circular markers | `#202020` |
+| Text on selected notes | `#FFFFFF` |
+| Muted text | `#626262` |
+| Unselected note buttons and selected segments | `#EFEFEF` |
+| Dividers and frets | `#DFDFDF`, `#D5D5D5` |
+| Strings, octave line and inactive diamonds | `#888888` |
+| Reference diamonds | `#FCB219` with `#202020` outline and lettering |
 
 ### Geometry and interaction cues
 
 - Circular markers locate selected notes. Rounded diamonds identify reference tones. Keep text upright and allow for the rotated footprint at the nut and at narrow widths. Flat pigment-like fills, no decorative shadows; reference outline is functional.
-- Reference selector diamonds echo the musical diagram and lap steel marker conventions: outline when inactive, filled dark blue when selected.
-- Chevrons indicate editable properties; blue text links indicate subordinate actions; neutral text describes properties. Action links may use native button semantics. Hover, focus and touch behaviour must remain discoverable.
+- Inactive reference diamonds have a grey outline. The chosen reference has a dark outline and amber fill in both the selector and fretboard.
+- Chevrons indicate editable properties. Underline text actions so they stay recognisable in monochrome.
+
 - Segmented controls indicate mutually exclusive options. Separate note buttons indicate multiple selection. Do not use the same treatment for these two interaction models.
-- Fret lines stay inside the instrument, not the number or marker legends. No string lines behind the nut. Emphasise the octave subtly; preserve negative space for pattern recognition.
+- Fret lines stay inside the instrument, not the number or marker legends. No string lines behind the nut. Use 1px fret lines and a darker 2px line at the octave; preserve negative space for pattern recognition.
 
 ### Interaction states
 
-Use restrained, consistent visual signals. Default controls retain a neutral border and primary text; hover gives a subtle surface or border change; selected note buttons and segmented controls share a warm grey fill and primary text. A filled dark blue diamond marks the selected reference tone. Focus uses a visible blue outline, including when the selected control is focused. Disabled actions are visibly unavailable and do not respond to activation. None actions use muted, non-underlined text when disabled. Respect each control's geometry and semantic role rather than force identical appearances.
+Use pale grey for available note buttons and near-black for selected notes. Keep segmented controls quieter with a grey inset for the current option. Keyboard focus uses a dark outline. Disabled actions are visibly unavailable. Keep Clear and None muted and free of underlines when disabled.
 
 ## 6. Instrument and playback behaviour
 
@@ -126,7 +126,7 @@ Open-string names and fretboard positions audition accurate pitches regardless o
 
 Keep one standalone HTML file with vanilla JavaScript and CSS. State is the single source of truth (tuning, selected notes, reference tone, display mode and spelling). Derive recognition, labels, string count and fretboard positions rather than store duplicated state. Preserve bookmarkable URL state and validate input. Use native controls where practical, and keep keyboard access and focus intact across rendering.
 
-Maintain semantic colour and spacing variables, including a common label width, column gap, selector gap and panel inset. Derive the board alignment from these relationships. Consolidate accumulated CSS overrides once composition is stable; do not bundle a large refactor with a visual experiment unless necessary. Keep the app in `index.html` and use Git history to compare revisions.
+Maintain semantic colour and spacing variables, including a common label width, column gap, selector gap and selector inset. Derive the board alignment from these relationships. Consolidate accumulated CSS overrides once composition is stable; do not bundle a large refactor with a visual experiment unless necessary. Keep the app in `index.html` and use Git history to compare revisions.
 
 Test musical pitch and interval correctness, exact chord recognition and ambiguous matches; test selection independence, state restoration, four- and six-string layouts, reentrant tuning, scrolling to fret 22, clipping at the nut, keyboard focus and mobile overflow. Inspect actual browser rendering, especially Safari on macOS/iOS. Source inspection or syntax validation alone is not a visual or audio test.
 
