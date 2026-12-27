@@ -475,6 +475,11 @@
   .compact:has(#notes-toggle[aria-expanded="true"]) { --selector-height: 105px; }
   .compact .page-header { border-bottom: 2px solid var(--tx); }
   .compact h1 { font-size: 22px; }
+  .compact .help-text {
+    font-size: 13px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   .compact #share { min-height: 42px; }
   .compact .board-panel { padding: 0; }
   .compact .board-title {
@@ -608,7 +613,7 @@
   <section class="usage" aria-labelledby="usage-heading">
     <h2 id="usage-heading">How to use</h2>
     <div class="help-text">
-      <p>Tap a diamond to set the reference tone, then choose <strong>Intervals</strong> or <strong>Both</strong> under Display to see how the notes relate to it.</p>
+      <p>Select notes to see where they appear on the fretboard. Tap a diamond to set the reference tone. Under <strong>Display</strong>, choose <strong>Intervals</strong> or <strong>Both</strong> to see how each note relates to it.</p>
       <p>Tap a fret or an open-string label to hear its pitch.</p>
     </div>
   </section>
